@@ -46,17 +46,23 @@ export function HomePage() {
 
         {/* Full-width banner slider */}
         <div className="relative h-[520px] w-full overflow-hidden sm:h-[600px] lg:h-[680px]">
-          {heroImages.map((src, i) => (
-            <img
-              key={src}
-              src={src}
-              alt={`GlowNest hero ${i + 1}`}
-              className={`absolute inset-0 size-full object-cover object-center transition-opacity duration-1000 ${i === currentSlide ? "opacity-100" : "opacity-0"}`}
-            />
-          ))}
+          <div
+            className="flex h-full transition-transform duration-700 ease-in-out"
+            style={{ transform: `translateX(-${currentSlide * 100}%)`, width: `${heroImages.length * 100}%` }}
+          >
+            {heroImages.map((src, i) => (
+              <div key={src} style={{ width: `${100 / heroImages.length}%` }} className="relative h-full shrink-0">
+                <img
+                  src={src}
+                  alt={`GlowNest hero ${i + 1}`}
+                  className="h-full w-full object-cover object-center"
+                />
+              </div>
+            ))}
+          </div>
 
           {/* Dot indicators */}
-          <div className="absolute bottom-6 left-1/2 flex -translate-x-1/2 gap-2">
+          <div className="absolute bottom-6 left-1/2 flex -translate-x-1/2 gap-2 z-10">
             {heroImages.map((_, i) => (
               <button
                 key={i}
