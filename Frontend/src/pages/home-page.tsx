@@ -35,7 +35,7 @@ export function HomePage() {
         {/* Full-width banner image */}
         <div className="relative h-[520px] w-full overflow-hidden sm:h-[600px] lg:h-[680px]">
           <img
-            src="/hero-banner.jpg"
+            src="/Hero1.png"
             alt="GlowNest — skincare collection"
             className="size-full object-cover object-center"
           />
