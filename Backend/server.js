@@ -18,6 +18,16 @@ app.use(
 );
 app.use(express.json());
 
+// Ensure MongoDB is connected for every request (critical for Vercel serverless cold starts)
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+  } catch (err) {
+    console.error("Database connection error:", err.message);
+  }
+  next();
+});
+
 app.get("/", (req, res) => {
   res.send("Backend Server is Running!");
 });
@@ -29,13 +39,22 @@ app.use("/api/payment", paymentRoutes);
 
 const PORT = process.env.PORT || 5000;
 
+// Connect to database
 connectDB()
   .then(() => {
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-    });
+    // Only listen when not running as a Vercel serverless function
+    if (!process.env.VERCEL) {
+      app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+      });
+    }
   })
   .catch((error) => {
     console.error("Failed to start server:", error.message);
-    process.exit(1);
+    if (!process.env.VERCEL) {
+      process.exit(1);
+    }
   });
+
+// Export for Vercel serverless
+module.exports = app;

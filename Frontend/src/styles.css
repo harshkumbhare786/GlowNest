@@ -498,3 +498,134 @@
 
 /* Fill rose color utility */
 .fill-rose { fill: var(--color-rose); }
+
+/* ══════════════════════════════════════════════════════════════
+   PHASE 2 — ENHANCED ANIMATIONS & INTERACTIONS
+   ══════════════════════════════════════════════════════════════ */
+
+/* Smooth transition durations */
+.duration-350 { transition-duration: 350ms; }
+.duration-400 { transition-duration: 400ms; }
+
+/* Enhanced hero crossfade */
+@keyframes hero-crossfade {
+  0%   { opacity: 0; transform: scale(1.05); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.animate-hero-crossfade { animation: hero-crossfade 0.8s ease-out both; }
+
+/* Text line-by-line reveal */
+@keyframes line-reveal {
+  0%   { opacity: 0; transform: translateY(32px) skewY(1deg); }
+  100% { opacity: 1; transform: translateY(0) skewY(0deg); }
+}
+.animate-line-reveal { animation: line-reveal 0.65s cubic-bezier(0.22,1,0.36,1) both; }
+
+/* Product image alternate hover transition */
+.product-image-swap {
+  position: relative;
+  overflow: hidden;
+}
+.product-image-swap .img-primary,
+.product-image-swap .img-secondary {
+  transition: opacity 0.5s ease, transform 0.7s ease;
+}
+.product-image-swap:hover .img-primary { opacity: 0; transform: scale(1.03); }
+.product-image-swap:hover .img-secondary { opacity: 1; }
+
+/* Enhanced accordion animation */
+@keyframes accordion-open {
+  from { height: 0; opacity: 0; }
+  to   { height: var(--content-height); opacity: 1; }
+}
+@keyframes accordion-close {
+  from { height: var(--content-height); opacity: 1; }
+  to   { height: 0; opacity: 0; }
+}
+
+/* Toast notification entrance */
+@keyframes toast-enter {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Cursor-following subtle shift (desktop only) */
+@media (hover: hover) and (pointer: fine) {
+  .cursor-shift {
+    transition: transform 0.3s cubic-bezier(0.22,1,0.36,1);
+  }
+}
+
+/* Filter drawer slide up */
+@keyframes drawer-slide-up {
+  from { opacity: 0; transform: translateY(100%); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-drawer-up { animation: drawer-slide-up 0.4s cubic-bezier(0.22,1,0.36,1) both; }
+
+/* Stagger children — extended for more items */
+.stagger > *:nth-child(6)  { animation-delay: 300ms; }
+.stagger > *:nth-child(7)  { animation-delay: 360ms; }
+.stagger > *:nth-child(8)  { animation-delay: 420ms; }
+.stagger > *:nth-child(9)  { animation-delay: 480ms; }
+.stagger > *:nth-child(10) { animation-delay: 540ms; }
+
+/* Enhanced rounded buttons */
+.btn-rounded { border-radius: 9999px; }
+
+/* Soft focus glow on inputs */
+input:focus, textarea:focus, select:focus {
+  box-shadow: 0 0 0 3px oklch(0.57 0.07 149 / 0.15);
+}
+
+/* Product card hover shadow enhancement */
+.product-card-shadow {
+  transition: box-shadow 0.4s cubic-bezier(0.22,1,0.36,1), transform 0.4s cubic-bezier(0.22,1,0.36,1);
+}
+.product-card-shadow:hover {
+  box-shadow:
+    0 24px 72px -18px oklch(0.25 0.035 151 / 0.15),
+    0 12px 28px -6px oklch(0.25 0.035 151 / 0.08);
+  transform: translateY(-4px);
+}
+
+/* Category card text lift animation */
+@keyframes category-text-lift {
+  from { transform: translateY(4px); opacity: 0.7; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+/* Newsletter email input animation */
+@keyframes input-glow {
+  0%   { box-shadow: 0 0 0 0 oklch(0.57 0.07 149 / 0.3); }
+  50%  { box-shadow: 0 0 0 4px oklch(0.57 0.07 149 / 0.1); }
+  100% { box-shadow: 0 0 0 0 oklch(0.57 0.07 149 / 0); }
+}
+
+/* Skeleton loading with better shimmer */
+@keyframes skeleton-pulse {
+  0%   { opacity: 0.6; }
+  50%  { opacity: 0.3; }
+  100% { opacity: 0.6; }
+}
+.skeleton-pulse { animation: skeleton-pulse 1.5s ease-in-out infinite; }
+
+/* Page transition wrapper */
+.page-enter {
+  animation: fade-up 0.4s cubic-bezier(0.22,1,0.36,1) both;
+}
+
+/* Smooth image clip reveal */
+@keyframes clip-reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0 0% 0 0); }
+}
+.animate-clip-reveal { animation: clip-reveal 0.8s cubic-bezier(0.22,1,0.36,1) both; }
+
+/* Button arrow hover animation */
+.btn-arrow-hover .lucide-arrow-right {
+  transition: transform 0.2s ease;
+}
+.btn-arrow-hover:hover .lucide-arrow-right {
+  transform: translateX(3px);
+}

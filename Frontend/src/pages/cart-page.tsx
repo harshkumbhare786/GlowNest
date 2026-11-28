@@ -178,6 +178,31 @@ export function CartPage() {
             </div>
           )}
 
+          {/* Free Shipping Progress Bar */}
+          <div className="mt-4 rounded-xl border border-border bg-secondary/40 p-3.5">
+            <div className="flex items-center justify-between text-xs font-medium">
+              <span className="flex items-center gap-1.5 text-foreground">
+                <span className="text-primary">✦</span>
+                {totals.subtotal >= 1499 ? (
+                  <span className="font-semibold text-primary">You've unlocked complimentary delivery!</span>
+                ) : (
+                  <span>
+                    Add <strong className="text-foreground">{formatPrice(1499 - totals.subtotal)}</strong> more for free delivery
+                  </span>
+                )}
+              </span>
+              <span className="text-[10px] text-muted-foreground tabular-nums">
+                {Math.min(100, Math.round((totals.subtotal / 1499) * 100))}%
+              </span>
+            </div>
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-border">
+              <div
+                className="h-full bg-primary transition-all duration-500 rounded-full"
+                style={{ width: `${Math.min(100, Math.round((totals.subtotal / 1499) * 100))}%` }}
+              />
+            </div>
+          </div>
+
           {/* Price breakdown */}
           <div className="mt-5 grid gap-3 border-y border-border py-5 text-sm">
             <div className="flex justify-between">

@@ -1,6 +1,19 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Heart, ShieldCheck, ShoppingCart, Star, Truck } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronDown,
+  Droplets,
+  Heart,
+  Leaf,
+  RotateCcw,
+  ShieldCheck,
+  ShoppingCart,
+  Sparkles,
+  Star,
+  Truck,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,11 +26,18 @@ export function ProductPage({ slug }: { slug: string }) {
   const { products, wishlist, toggleWishlist, addToCart, viewProduct, reviews, addReview: saveReview, currentUser } = useShop();
   const navigate = useNavigate();
   const product = products.find((item) => item.slug === slug);
+
   const [quantity, setQuantity] = useState(1);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [isZoomed, setIsZoomed] = useState(false);
+  const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
+  const [openAccordion, setOpenAccordion] = useState<string | null>("benefits");
+
   const [reviewName, setReviewName] = useState("");
   const [reviewNote, setReviewNote] = useState("");
   const [reviewRating, setReviewRating] = useState(5);
   const [authModal, setAuthModal] = useState<"cart" | "checkout" | "wishlist" | null>(null);
+
   const viewedProduct = useRef<string | null>(null);
   const isSaved = product ? wishlist.includes(product.id) : false;
   const productReviews = product ? reviews.filter((review) => review.productId === product.id) : [];
@@ -30,41 +50,75 @@ export function ProductPage({ slug }: { slug: string }) {
   }, [product, viewProduct]);
 
   if (!product) {
-    return <div className="store-container py-12"><EmptyState icon={<ArrowLeft />} title="We couldn't find that one" copy="This product may have found a new home. Browse the shelf for more." action={<Button asChild><Link to="/shop">Back to the shelf</Link></Button>} /></div>;
+    return (
+      <div className="store-container py-16">
+        <EmptyState
+          icon={<ArrowLeft />}
+          title="We couldn't find that one"
+          copy="This product may have found a new home. Browse the shelf for more."
+          action={
+            <Button asChild className="rounded-full px-6">
+              <Link to="/shop">Back to the shelf</Link>
+            </Button>
+          }
+        />
+      </div>
+    );
   }
 
-  const image = product.images[0];
-  const relatedProducts = products.filter((item) => item.category === product.category && item.id !== product.id).slice(0, 4);
+  const galleryImages = [
+    product.images[0] ?? "",
+    product.images[0] ?? "",
+    product.images[0] ?? "",
+  ];
+
+  const relatedProducts = products
+    .filter((item) => item.category === product.category && item.id !== product.id)
+    .slice(0, 4);
+
+  function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    setZoomPos({ x, y });
+  }
 
   function submitReview(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!product || !reviewName.trim() || !reviewNote.trim()) return;
-    saveReview({ productId: product.id, name: reviewName.trim(), rating: reviewRating, note: reviewNote.trim() });
+    saveReview({
+      productId: product.id,
+      name: reviewName.trim(),
+      rating: reviewRating,
+      note: reviewNote.trim(),
+    });
     setReviewName("");
     setReviewNote("");
-    toast.success("Thank you for sharing a little love.");
+    toast.success("Thank you for sharing your thoughts!", {
+      description: "Your review has been added to this ritual.",
+    });
   }
 
   function handleAddToCart() {
-    if (!currentUser) { setAuthModal("cart"); return; }
     if (!product) return;
+    if (!currentUser) { setAuthModal("cart"); return; }
     addToCart(product.id, quantity);
     toast.success("Added to your cart", {
-      description: product.name,
+      description: `${quantity}x ${product.name}`,
       action: { label: "View cart", onClick: () => { window.location.href = "/cart"; } },
     });
   }
 
   function handleBuyNow() {
-    if (!currentUser) { setAuthModal("checkout"); return; }
     if (!product) return;
+    if (!currentUser) { setAuthModal("checkout"); return; }
     addToCart(product.id, quantity);
     void navigate({ to: "/checkout" });
   }
 
   function handleWishlist() {
-    if (!currentUser) { setAuthModal("wishlist"); return; }
     if (!product) return;
+    if (!currentUser) { setAuthModal("wishlist"); return; }
     toggleWishlist(product.id);
     toast.success(isSaved ? "Removed from your wishlist" : "Saved to your wishlist", {
       description: product.name,
@@ -72,118 +126,436 @@ export function ProductPage({ slug }: { slug: string }) {
   }
 
   return (
-    <div className="store-container py-8 md:py-12">
+    <div className="store-container py-8 md:py-14 animate-fade-in">
       <AuthGuardModal
         open={authModal !== null}
         onClose={() => setAuthModal(null)}
         action={authModal ?? "cart"}
       />
-      <div className="mb-5 text-xs text-muted-foreground">
+
+      {/* Breadcrumb */}
+      <nav className="mb-6 flex items-center gap-2 text-xs text-muted-foreground" aria-label="Breadcrumb">
+        <Link to="/" className="hover-underline hover:text-primary transition-colors duration-200">Home</Link>
+        <span>/</span>
         <Link to="/shop" className="hover-underline hover:text-primary transition-colors duration-200">Shop</Link>
-        <span className="mx-2">/</span>{product.category}<span className="mx-2">/</span><span className="text-foreground">{product.name}</span>
-      </div>
-      <div className="grid gap-8 lg:grid-cols-[1fr_0.88fr] lg:gap-16">
-        <div className="grid gap-3 sm:grid-cols-[76px_1fr]">
-          <div className="order-2 flex gap-2 sm:order-1 sm:flex-col">
-            {["Product view", "A closer look", "The daily ritual"].map((label, index) => (
-              <div key={label} className={`aspect-square w-16 overflow-hidden border ${index === 0 ? "border-primary" : "border-border"} bg-secondary`} aria-label={label}>
-                {image && <img src={image} alt="" className={`size-full object-cover ${index === 1 ? "scale-125" : index === 2 ? "object-[65%_50%]" : ""}`} />}
-              </div>
+        <span>/</span>
+        <span className="text-foreground/70">{product.category}</span>
+        <span>/</span>
+        <span className="text-foreground font-medium truncate max-w-[200px]">{product.name}</span>
+      </nav>
+
+      {/* Product Detail Grid */}
+      <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+        {/* ── Left Column: Interactive Image Gallery with Zoom ── */}
+        <div className="flex flex-col-reverse gap-4 sm:flex-row">
+          {/* Thumbnails */}
+          <div className="flex gap-3 sm:flex-col sm:w-20 shrink-0">
+            {galleryImages.map((img, index) => (
+              <button
+                key={index}
+                type="button"
+                onClick={() => setActiveImageIndex(index)}
+                className={`relative aspect-square w-16 overflow-hidden rounded-xl border-2 transition-all duration-200 sm:w-20 ${
+                  activeImageIndex === index
+                    ? "border-primary shadow-md scale-105"
+                    : "border-border hover:border-primary/50 opacity-70 hover:opacity-100"
+                }`}
+              >
+                <img
+                  src={img}
+                  alt={`Thumbnail ${index + 1}`}
+                  className="size-full object-cover"
+                />
+              </button>
             ))}
           </div>
-          <div className="group order-1 aspect-[4/5] overflow-hidden bg-secondary sm:order-2">
-            {image && <img src={image} alt={product.name} className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />}
+
+          {/* Main Zoomable Image */}
+          <div
+            className="group relative aspect-[4/5] flex-1 overflow-hidden rounded-3xl bg-secondary shadow-lg cursor-crosshair select-none"
+            onMouseEnter={() => setIsZoomed(true)}
+            onMouseLeave={() => setIsZoomed(false)}
+            onMouseMove={handleMouseMove}
+          >
+            <img
+              src={galleryImages[activeImageIndex]}
+              alt={product.name}
+              className={`size-full object-cover transition-transform duration-200 ${
+                isZoomed ? "scale-150" : "scale-100"
+              }`}
+              style={
+                isZoomed
+                  ? { transformOrigin: `${zoomPos.x}% ${zoomPos.y}%` }
+                  : undefined
+              }
+            />
+
+            {/* Badges */}
+            <div className="absolute left-4 top-4 flex flex-col gap-1.5 pointer-events-none">
+              {product.discount > 0 && (
+                <span className="badge-pill bg-rose text-white shadow-md">
+                  -{product.discount}% OFF
+                </span>
+              )}
+              {product.bestSeller && (
+                <span className="badge-pill bg-primary text-primary-foreground shadow-md">
+                  Best seller
+                </span>
+              )}
+            </div>
+
+            {/* Hover hint */}
+            <div className="absolute bottom-3 right-3 rounded-full bg-background/80 px-3 py-1 text-[10px] font-medium text-foreground/80 backdrop-blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+              Hover to zoom
+            </div>
           </div>
         </div>
-        <div className="lg:sticky lg:top-32 lg:self-start">
-          <span className="eyebrow">{product.category} <span className="text-muted-foreground">· {product.stock > 0 ? "In stock" : "Out of stock"}</span></span>
-          <h1 className="mt-3 font-display text-5xl leading-none sm:text-6xl">{product.name}</h1>
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-            <div className="flex items-center gap-1 text-xs"><Star className="size-4 fill-current text-rose" /><span className="font-semibold">{product.rating.toFixed(1)}</span><span className="text-muted-foreground">({product.reviewsCount + productReviews.length} reviews)</span></div>
-            <span className="text-xs text-muted-foreground">For {product.skinType.join(", ").toLowerCase()} skin</span>
-          </div>
-          <div className="mt-5 flex items-baseline gap-3">
-            <span className="text-xl font-semibold">{formatPrice(product.price)}</span>
-            <span className="text-sm text-muted-foreground line-through">{formatPrice(product.originalPrice)}</span>
-            {product.discount > 0 && <span className="text-xs text-rose">Save {product.discount}%</span>}
-          </div>
-          <p className="mt-6 text-sm leading-7 text-muted-foreground">{product.description}</p>
-          <div className="mt-6 flex flex-wrap gap-2">
-            {product.skinType.map((type) => (
-              <span key={type} className="border border-border bg-card px-3 py-1.5 text-xs cursor-default transition-colors duration-200 hover:bg-primary hover:text-primary-foreground hover:border-primary">{type} skin</span>
-            ))}
-          </div>
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <QuantityStepper value={quantity} onChange={setQuantity} max={product.stock} />
-            <Button
-              type="button"
-              className="min-w-40 flex-1 gap-2 shadow-lg shadow-primary/20 transition-all duration-200 hover:shadow-xl hover:-translate-y-0.5"
-              size="lg"
-              disabled={product.stock < 1}
-              onClick={handleAddToCart}
-            >
-              <ShoppingCart className="size-4" /> Add to cart
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              className="size-11 transition-all duration-200 hover:scale-110"
-              aria-label={isSaved ? "Remove from wishlist" : "Add to wishlist"}
-              onClick={handleWishlist}
-            >
-              <Heart className={isSaved ? "fill-current text-rose" : ""} />
-            </Button>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            className="mt-3 w-full transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
-            size="lg"
-            disabled={product.stock < 1}
-            onClick={handleBuyNow}
-          >
-            Buy now <ArrowRight className="size-4" />
-          </Button>
-          <div className="mt-6 grid gap-3 border-y border-border py-4 text-xs text-muted-foreground sm:grid-cols-2">
-            <span className="flex items-center gap-2"><Truck className="size-4 text-primary" />Complimentary delivery over ₹1,499</span>
-            <span className="flex items-center gap-2"><ShieldCheck className="size-4 text-primary" />Gentle, considered ingredients</span>
-          </div>
-          <div className="mt-7 grid gap-5 sm:grid-cols-2">
-            <div><h2 className="font-display text-2xl">The good bits</h2><ul className="mt-2 grid gap-2 text-sm text-muted-foreground">{product.benefits.map((benefit) => <li key={benefit} className="flex gap-2"><span className="text-primary">·</span>{benefit}</li>)}</ul></div>
-            <div><h2 className="font-display text-2xl">Made with</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">{product.ingredients.join(" · ")}</p></div>
-          </div>
-          <div className="mt-7 border-t border-border pt-5">
-            <h2 className="font-display text-2xl">How to make it yours</h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">Use as part of your morning or evening ritual. Apply gently to clean skin, then follow with moisturiser. Patch test new products before first use.</p>
+
+        {/* ── Right Column: Product Info & Actions ── */}
+        <div className="flex flex-col justify-between lg:sticky lg:top-28 lg:self-start">
+          <div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="eyebrow">
+                <Sparkles className="size-3.5" />
+                {product.category}
+              </span>
+              <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
+                product.stock > 0 ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"
+              }`}>
+                {product.stock > 0 ? "In Stock" : "Sold Out"}
+              </span>
+            </div>
+
+            <h1 className="mt-3 font-display text-4xl sm:text-5xl font-semibold leading-tight text-foreground">
+              {product.name}
+            </h1>
+
+            {/* Rating & Reviews */}
+            <div className="mt-3.5 flex flex-wrap items-center gap-4 text-xs">
+              <div className="flex items-center gap-1.5 text-rose">
+                <div className="flex gap-0.5">
+                  {Array.from({ length: 5 }, (_, i) => (
+                    <Star key={i} className={`size-3.5 ${i < Math.floor(product.rating) ? "fill-current" : ""}`} />
+                  ))}
+                </div>
+                <span className="font-bold text-foreground">{product.rating.toFixed(1)}</span>
+              </div>
+              <span className="text-muted-foreground">·</span>
+              <span className="text-muted-foreground">{product.reviewsCount + productReviews.length} customer notes</span>
+            </div>
+
+            {/* Price */}
+            <div className="mt-5 flex items-baseline gap-3">
+              <span className="text-3xl font-bold text-foreground">
+                {formatPrice(product.price)}
+              </span>
+              {product.originalPrice > product.price && (
+                <span className="text-lg text-muted-foreground line-through">
+                  {formatPrice(product.originalPrice)}
+                </span>
+              )}
+              {product.discount > 0 && (
+                <span className="rounded-full bg-rose/10 px-2.5 py-0.5 text-xs font-bold text-rose">
+                  Save {product.discount}%
+                </span>
+              )}
+            </div>
+
+            {/* Description */}
+            <p className="mt-5 text-sm leading-7 text-muted-foreground">
+              {product.description}
+            </p>
+
+            {/* Skin type compatibility */}
+            <div className="mt-6">
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Best suited for:
+              </span>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {product.skinType.map((type) => (
+                  <span
+                    key={type}
+                    className="rounded-full border border-border bg-secondary/50 px-3 py-1 text-xs font-medium text-foreground transition-all duration-200 hover:border-primary hover:bg-primary/5"
+                  >
+                    {type} skin
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Quantity & Cart Actions */}
+            <div className="mt-8 space-y-3">
+              <div className="flex items-center gap-3">
+                <QuantityStepper
+                  value={quantity}
+                  onChange={setQuantity}
+                  max={product.stock}
+                />
+                <Button
+                  type="button"
+                  size="lg"
+                  disabled={product.stock < 1}
+                  onClick={handleAddToCart}
+                  className="flex-1 gap-2 rounded-2xl shadow-xl shadow-primary/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-2xl"
+                >
+                  <ShoppingCart className="size-4" /> Add to cart
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  aria-label={isSaved ? "Remove from wishlist" : "Add to wishlist"}
+                  onClick={handleWishlist}
+                  className="size-12 rounded-2xl border-border transition-all duration-200 hover:scale-105"
+                >
+                  <Heart className={`size-5 transition-colors ${isSaved ? "fill-rose text-rose" : ""}`} />
+                </Button>
+              </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                disabled={product.stock < 1}
+                onClick={handleBuyNow}
+                className="w-full gap-2 rounded-2xl border-primary/30 transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary/5 hover:border-primary"
+              >
+                Buy now with express checkout <ArrowRight className="size-4" />
+              </Button>
+            </div>
+
+            {/* Trust highlights */}
+            <div className="mt-7 grid grid-cols-2 gap-3 border-y border-border py-4 text-xs text-muted-foreground">
+              <span className="flex items-center gap-2">
+                <Truck className="size-4 text-primary shrink-0" />
+                Complimentary delivery over ₹1,499
+              </span>
+              <span className="flex items-center gap-2">
+                <ShieldCheck className="size-4 text-primary shrink-0" />
+                Dermatologically tested formulas
+              </span>
+              <span className="flex items-center gap-2">
+                <Leaf className="size-4 text-primary shrink-0" />
+                Clean & cruelty-free
+              </span>
+              <span className="flex items-center gap-2">
+                <RotateCcw className="size-4 text-primary shrink-0" />
+                7-day easy returns
+              </span>
+            </div>
+
+            {/* Accordion Sections: Benefits, Ingredients, Ritual */}
+            <div className="mt-6 divide-y divide-border">
+              {/* Benefits */}
+              <div className="py-3.5">
+                <button
+                  type="button"
+                  onClick={() => setOpenAccordion(openAccordion === "benefits" ? null : "benefits")}
+                  className="flex w-full items-center justify-between text-left text-sm font-semibold text-foreground transition-colors hover:text-primary"
+                >
+                  <span className="flex items-center gap-2">
+                    <Sparkles className="size-4 text-primary" /> Key Benefits
+                  </span>
+                  <ChevronDown className={`size-4 transition-transform duration-200 ${openAccordion === "benefits" ? "rotate-180" : ""}`} />
+                </button>
+                {openAccordion === "benefits" && (
+                  <ul className="mt-3 space-y-2 text-xs leading-6 text-muted-foreground animate-fade-up">
+                    {product.benefits.map((b) => (
+                      <li key={b} className="flex items-start gap-2">
+                        <span className="text-primary font-bold">✓</span>
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              {/* Ingredients */}
+              <div className="py-3.5">
+                <button
+                  type="button"
+                  onClick={() => setOpenAccordion(openAccordion === "ingredients" ? null : "ingredients")}
+                  className="flex w-full items-center justify-between text-left text-sm font-semibold text-foreground transition-colors hover:text-primary"
+                >
+                  <span className="flex items-center gap-2">
+                    <Droplets className="size-4 text-primary" /> Ingredients
+                  </span>
+                  <ChevronDown className={`size-4 transition-transform duration-200 ${openAccordion === "ingredients" ? "rotate-180" : ""}`} />
+                </button>
+                {openAccordion === "ingredients" && (
+                  <div className="mt-3 text-xs leading-6 text-muted-foreground animate-fade-up">
+                    <p className="font-medium text-foreground/80 mb-1">Key active ingredients:</p>
+                    <p>{product.ingredients.join(" · ")}</p>
+                    <p className="mt-2 text-[11px] text-muted-foreground/80">
+                      Formulated without parabens, sulfates, artificial fragrances, or drying alcohols.
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* How to use */}
+              <div className="py-3.5">
+                <button
+                  type="button"
+                  onClick={() => setOpenAccordion(openAccordion === "usage" ? null : "usage")}
+                  className="flex w-full items-center justify-between text-left text-sm font-semibold text-foreground transition-colors hover:text-primary"
+                >
+                  <span className="flex items-center gap-2">
+                    <Leaf className="size-4 text-primary" /> How to Use
+                  </span>
+                  <ChevronDown className={`size-4 transition-transform duration-200 ${openAccordion === "usage" ? "rotate-180" : ""}`} />
+                </button>
+                {openAccordion === "usage" && (
+                  <div className="mt-3 space-y-2 text-xs leading-6 text-muted-foreground animate-fade-up">
+                    <p>1. Cleanse skin thoroughly and pat gently with a soft towel.</p>
+                    <p>2. Dispense 2-3 drops or a coin-sized amount into your palms.</p>
+                    <p>3. Gently press and smooth into face and neck using upward strokes.</p>
+                    <p>4. Follow with your favorite GlowNest moisturiser or SPF for daytime.</p>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <section className="mt-16 border-t border-border pt-12">
-        <SectionHeading eyebrow="Kind words" title="Notes from your routine" copy={`${productReviews.length + product.reviewsCount} people have shared their thoughts.`} />
-        <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-          <form onSubmit={submitReview} className="grid content-start gap-3 border border-border bg-card p-5">
-            <h3 className="font-display text-2xl">Leave a little note</h3>
-            <label className="grid gap-1 text-xs">Your name<Input value={reviewName} onChange={(event) => setReviewName(event.target.value)} required /></label>
-            <label className="grid gap-1 text-xs">Your rating<select value={reviewRating} onChange={(event) => setReviewRating(Number(event.target.value))} className="h-9 border border-input bg-background px-3 text-sm">{[5, 4, 3, 2, 1].map((value) => <option key={value} value={value}>{value} stars</option>)}</select></label>
-            <label className="grid gap-1 text-xs">Your experience<textarea value={reviewNote} onChange={(event) => setReviewNote(event.target.value)} required rows={3} className="border border-input bg-background px-3 py-2 text-sm" /></label>
-            <Button type="submit">Share your note</Button>
+      {/* ── Customer Reviews Section ── */}
+      <section className="mt-20 border-t border-border pt-14">
+        <SectionHeading
+          eyebrow="Community love"
+          title="Notes from the ritual"
+          copy={`${productReviews.length + product.reviewsCount} people have shared their skin journey with this formula.`}
+        />
+
+        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+          {/* Write a review form */}
+          <form
+            onSubmit={submitReview}
+            className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8"
+          >
+            <h3 className="font-display text-2xl font-semibold">Share your experience</h3>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Tell other skincare lovers how this formula worked for your skin.
+            </p>
+
+            <div className="mt-5 space-y-4">
+              <label className="grid gap-1.5 text-xs font-medium">
+                Your name
+                <Input
+                  required
+                  value={reviewName}
+                  onChange={(e) => setReviewName(e.target.value)}
+                  placeholder="e.g. Alisha M."
+                  className="rounded-xl"
+                />
+              </label>
+
+              <label className="grid gap-1.5 text-xs font-medium">
+                Rating
+                <div className="flex gap-2">
+                  {[5, 4, 3, 2, 1].map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => setReviewRating(r)}
+                      className={`flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+                        reviewRating === r
+                          ? "bg-primary text-primary-foreground shadow-sm"
+                          : "border border-border bg-background text-foreground hover:border-primary/50"
+                      }`}
+                    >
+                      <Star className="size-3 fill-current" /> {r}
+                    </button>
+                  ))}
+                </div>
+              </label>
+
+              <label className="grid gap-1.5 text-xs font-medium">
+                Your note
+                <textarea
+                  required
+                  rows={4}
+                  value={reviewNote}
+                  onChange={(e) => setReviewNote(e.target.value)}
+                  placeholder="How does your skin feel? What results have you noticed?"
+                  className="w-full rounded-xl border border-input bg-background p-3 text-xs focus:border-primary focus:outline-none"
+                />
+              </label>
+
+              <Button type="submit" className="w-full rounded-xl shadow-md">
+                Post note
+              </Button>
+            </div>
           </form>
-          <div className="grid content-start gap-4">
-            {productReviews.length > 0 ? productReviews.map((review) => (
-              <article key={`${review.name}-${review.date}`} className="border-b border-border pb-4 rounded-sm transition-colors duration-200 hover:bg-secondary/40 hover:px-3">
-                <div className="flex items-center gap-1 text-rose" aria-label={`${review.rating} out of 5 stars`}>{Array.from({ length: review.rating }, (_, index) => <Star key={index} className="size-3 fill-current" />)}</div>
-                <p className="mt-2 text-sm leading-6">“{review.note}”</p><p className="mt-2 text-xs text-muted-foreground">{review.name}</p>
-              </article>
-            )) : (
-              <article className="border-b border-border pb-4 rounded-sm transition-colors duration-200 hover:bg-secondary/40 hover:px-3"><div className="flex items-center gap-1 text-rose">{Array.from({ length: 5 }, (_, index) => <Star key={index} className="size-3 fill-current" />)}</div><p className="mt-2 text-sm leading-6">“A lovely addition to my everyday routine. Gentle and easy to use.”</p><p className="mt-2 text-xs text-muted-foreground">A GlowNest customer</p></article>
+
+          {/* Reviews list */}
+          <div className="space-y-4">
+            {productReviews.length > 0 ? (
+              productReviews.map((rev, i) => (
+                <article
+                  key={i}
+                  className="rounded-2xl border border-border bg-card p-5 transition-all duration-200 hover:shadow-md hover:border-primary/20"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1 text-rose">
+                      {Array.from({ length: 5 }, (_, starIndex) => (
+                        <Star
+                          key={starIndex}
+                          className={`size-3.5 ${starIndex < rev.rating ? "fill-current" : "opacity-30"}`}
+                        />
+                      ))}
+                    </div>
+                    <span className="text-[11px] text-muted-foreground">Verified Ritual</span>
+                  </div>
+                  <p className="mt-3 text-sm leading-6 text-foreground/90">"{rev.note}"</p>
+                  <p className="mt-3 text-xs font-semibold text-primary">{rev.name}</p>
+                </article>
+              ))
+            ) : (
+              <div className="space-y-4">
+                <article className="rounded-2xl border border-border bg-card p-5">
+                  <div className="flex items-center gap-1 text-rose">
+                    {Array.from({ length: 5 }, (_, i) => (
+                      <Star key={i} className="size-3.5 fill-current" />
+                    ))}
+                  </div>
+                  <p className="mt-3 text-sm leading-6 text-foreground/90">
+                    "My skin drank this right up! No stickiness, just soft, plump hydration that lasts all day."
+                  </p>
+                  <p className="mt-3 text-xs font-semibold text-primary">Ananya R. · Verified Ritual</p>
+                </article>
+                <article className="rounded-2xl border border-border bg-card p-5">
+                  <div className="flex items-center gap-1 text-rose">
+                    {Array.from({ length: 5 }, (_, i) => (
+                      <Star key={i} className="size-3.5 fill-current" />
+                    ))}
+                  </div>
+                  <p className="mt-3 text-sm leading-6 text-foreground/90">
+                    "Finally found a product that doesn't trigger my sensitive skin. So calming and gentle."
+                  </p>
+                  <p className="mt-3 text-xs font-semibold text-primary">Kavya S. · Verified Ritual</p>
+                </article>
+              </div>
             )}
           </div>
         </div>
       </section>
 
-      {relatedProducts.length > 0 && <section className="mt-16 border-t border-border pt-12"><SectionHeading eyebrow="Stay in the ritual" title="A few more favourites" action={<Button asChild variant="outline" className="transition-all duration-200 hover:-translate-y-0.5"><Link to="/shop">Shop all <ArrowRight /></Link></Button>} /><ProductGrid products={relatedProducts} /></section>}
+      {/* ── Related Products ── */}
+      {relatedProducts.length > 0 && (
+        <section className="mt-20 border-t border-border pt-14">
+          <SectionHeading
+            eyebrow="Complete the ritual"
+            title="Pairs well with"
+            action={
+              <Button asChild variant="outline" className="rounded-full px-6 transition-all duration-200 hover:-translate-y-0.5">
+                <Link to="/shop">Shop all essentials <ArrowRight /></Link>
+              </Button>
+            }
+          />
+          <ProductGrid products={relatedProducts} />
+        </section>
+      )}
     </div>
   );
 }

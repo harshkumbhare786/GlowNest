@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useShop } from "@/components/shop-provider";
 import { formatPrice } from "@/lib/commerce";
+import { ProductCard } from "@/components/store-ui";
 import { skinTypes } from "@/data/products";
 import type { Product } from "@/data/products";
 import { AuthGuardModal } from "@/components/auth-guard-modal";
@@ -515,7 +516,7 @@ export function CatalogPage() {
               <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:gap-y-10">
                 {matchingProducts.map((product, i) => (
                   <div key={product.id} style={{ animationDelay: `${i * 55}ms` }}>
-                    <GridCard product={product} />
+                    <ProductCard product={product} />
                   </div>
                 ))}
               </div>

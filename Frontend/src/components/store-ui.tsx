@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import {
   ArrowRight,
+  ChevronDown,
+  Eye,
   Facebook,
   Heart,
   Instagram,
@@ -81,10 +83,11 @@ function AnnouncementBar() {
    NAVBAR
 ═══════════════════════════════════════════════════ */
 function Navbar() {
-  const { cart, wishlist, products, currentUser, setSearchTerm } = useShop();
+  const { cart, wishlist, products, currentUser, setSearchTerm, selectCategory } = useShop();
   const [search, setSearch] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [categoriesDropdown, setCategoriesDropdown] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
@@ -151,21 +154,73 @@ function Navbar() {
           </Link>
 
           {/* Desktop nav */}
-          <nav className="hidden items-center gap-8 text-sm lg:flex" aria-label="Main navigation">
-            {[
-              { to: "/shop", label: "Shop all" },
-              { to: "/shop", label: "Face care" },
-              { to: "/about", label: "Our story" },
-              { to: "/contact", label: "Contact" },
-            ].map((link) => (
-              <Link
-                key={link.label}
-                to={link.to}
-                className="hover-underline text-sm text-foreground/80 transition-colors duration-200 hover:text-primary"
+          <nav className="hidden items-center gap-7 text-sm lg:flex" aria-label="Main navigation">
+            <Link
+              to="/"
+              className="hover-underline text-sm text-foreground/80 transition-colors duration-200 hover:text-primary font-medium"
+            >
+              Home
+            </Link>
+            <Link
+              to="/shop"
+              className="hover-underline text-sm text-foreground/80 transition-colors duration-200 hover:text-primary font-medium"
+            >
+              Shop
+            </Link>
+
+            {/* Categories with animated dropdown */}
+            <div
+              className="relative"
+              onMouseEnter={() => setCategoriesDropdown(true)}
+              onMouseLeave={() => setCategoriesDropdown(false)}
+            >
+              <button
+                type="button"
+                className="hover-underline flex items-center gap-1 text-sm text-foreground/80 transition-colors duration-200 hover:text-primary font-medium"
+                onClick={() => {
+                  selectCategory("");
+                  void navigate({ to: "/shop" });
+                }}
               >
-                {link.label}
-              </Link>
-            ))}
+                <span>Categories</span>
+                <ChevronDown className={`size-3.5 transition-transform duration-200 ${categoriesDropdown ? "rotate-180" : ""}`} />
+              </button>
+
+              {categoriesDropdown && (
+                <div className="absolute left-0 top-full pt-2 z-50">
+                  <div className="w-56 rounded-2xl border border-border bg-card/95 backdrop-blur-xl p-2 shadow-2xl animate-fade-up">
+                    {["Cleansers", "Serums", "Moisturisers", "Sunscreens", "Face Masks"].map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => {
+                          selectCategory(cat);
+                          setCategoriesDropdown(false);
+                          void navigate({ to: "/shop" });
+                        }}
+                        className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-medium text-foreground transition-all duration-200 hover:bg-primary/10 hover:text-primary text-left"
+                      >
+                        <span>{cat}</span>
+                        <ArrowRight className="size-3 opacity-60" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <Link
+              to="/about"
+              className="hover-underline text-sm text-foreground/80 transition-colors duration-200 hover:text-primary font-medium"
+            >
+              Our Story
+            </Link>
+            <Link
+              to="/contact"
+              className="hover-underline text-sm text-foreground/80 transition-colors duration-200 hover:text-primary font-medium"
+            >
+              Contact
+            </Link>
           </nav>
 
           {/* Actions row */}
@@ -473,6 +528,182 @@ function Footer() {
 }
 
 /* ═══════════════════════════════════════════════════
+   QUICK VIEW MODAL
+═══════════════════════════════════════════════════ */
+export function QuickViewModal({
+  product,
+  open,
+  onClose,
+}: {
+  product: Product | null;
+  open: boolean;
+  onClose: () => void;
+}) {
+  const { wishlist, toggleWishlist, addToCart, currentUser } = useShop();
+  const [quantity, setQuantity] = useState(1);
+  const [authModal, setAuthModal] = useState<"cart" | "wishlist" | null>(null);
+
+  if (!open || !product) return null;
+  const isSaved = wishlist.includes(product.id);
+
+  function handleAdd() {
+    if (!product) return;
+    if (!currentUser) { setAuthModal("cart"); return; }
+    addToCart(product.id, quantity);
+    toast.success("Added to your cart", {
+      description: `${quantity}x ${product.name}`,
+      action: { label: "View cart", onClick: () => { window.location.href = "/cart"; } },
+    });
+    onClose();
+  }
+
+  function handleWish() {
+    if (!product) return;
+    if (!currentUser) { setAuthModal("wishlist"); return; }
+    toggleWishlist(product.id);
+    toast.success(isSaved ? "Removed from wishlist" : "Saved to wishlist", {
+      description: product.name,
+    });
+  }
+
+  return (
+    <>
+      <AuthGuardModal
+        open={authModal !== null}
+        onClose={() => setAuthModal(null)}
+        action={authModal ?? "cart"}
+      />
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-overlay animate-fade-in">
+        <div
+          className="fixed inset-0"
+          onClick={onClose}
+          aria-hidden="true"
+        />
+        <div className="relative w-full max-w-2xl overflow-hidden rounded-3xl border border-border bg-background p-6 shadow-2xl animate-scale-in sm:p-8 z-10 max-h-[90vh] overflow-y-auto">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close quick view"
+            className="absolute right-4 top-4 flex size-9 items-center justify-center rounded-full bg-secondary text-muted-foreground transition-all duration-200 hover:scale-110 hover:text-foreground"
+          >
+            <X className="size-4" />
+          </button>
+
+          <div className="grid gap-6 sm:grid-cols-2 sm:gap-8">
+            {/* Image */}
+            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-secondary">
+              <img
+                src={product.images[0]}
+                alt={product.name}
+                className="size-full object-cover"
+              />
+              <div className="absolute left-3 top-3 flex flex-col gap-1.5">
+                {product.discount > 0 && (
+                  <span className="badge-pill bg-rose text-white shadow-sm">
+                    -{product.discount}%
+                  </span>
+                )}
+                {product.bestSeller && (
+                  <span className="badge-pill bg-primary text-primary-foreground shadow-sm">
+                    Best seller
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Content */}
+            <div className="flex flex-col justify-between">
+              <div>
+                <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold">
+                  {product.category}
+                </span>
+                <h2 className="mt-1 font-display text-3xl font-semibold leading-tight text-foreground">
+                  {product.name}
+                </h2>
+
+                <div className="mt-2.5 flex items-center gap-2">
+                  <div className="flex items-center gap-1 text-rose">
+                    <Star className="size-3.5 fill-current" />
+                    <span className="text-xs font-semibold">{product.rating.toFixed(1)}</span>
+                  </div>
+                  <span className="text-xs text-muted-foreground">({product.reviewsCount} reviews)</span>
+                </div>
+
+                <div className="mt-4 flex items-baseline gap-2.5">
+                  <span className="text-2xl font-bold text-foreground">
+                    {formatPrice(product.price)}
+                  </span>
+                  {product.originalPrice > product.price && (
+                    <span className="text-sm text-muted-foreground line-through">
+                      {formatPrice(product.originalPrice)}
+                    </span>
+                  )}
+                </div>
+
+                <p className="mt-3.5 text-xs leading-6 text-muted-foreground line-clamp-3">
+                  {product.description}
+                </p>
+
+                {/* Skin types */}
+                <div className="mt-3.5 flex flex-wrap gap-1.5">
+                  {product.skinType.map((st) => (
+                    <span
+                      key={st}
+                      className="rounded-full bg-secondary px-2.5 py-0.5 text-[10px] font-medium text-foreground/80"
+                    >
+                      {st}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div className="mt-6 border-t border-border pt-4">
+                <div className="flex items-center gap-3">
+                  <QuantityStepper
+                    value={quantity}
+                    onChange={setQuantity}
+                    max={product.stock}
+                  />
+                  <Button
+                    type="button"
+                    onClick={handleAdd}
+                    disabled={product.stock < 1}
+                    className="flex-1 gap-1.5 rounded-xl shadow-lg shadow-primary/20 transition-all duration-200 hover:-translate-y-0.5"
+                  >
+                    <ShoppingCart className="size-3.5" />
+                    {product.stock < 1 ? "Sold out" : "Add to cart"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    onClick={handleWish}
+                    className="size-10 rounded-xl"
+                    aria-label={isSaved ? "Remove from wishlist" : "Add to wishlist"}
+                  >
+                    <Heart className={`size-4 ${isSaved ? "fill-rose text-rose" : ""}`} />
+                  </Button>
+                </div>
+
+                <Link
+                  to="/product/$slug"
+                  params={{ slug: product.slug }}
+                  onClick={onClose}
+                  className="mt-3 block text-center text-xs font-medium text-primary hover-underline"
+                >
+                  View full product details →
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/* ═══════════════════════════════════════════════════
    PRODUCT CARD — luxury redesign
 ═══════════════════════════════════════════════════ */
 export function ProductCard({ product }: { product: Product }) {
@@ -480,6 +711,7 @@ export function ProductCard({ product }: { product: Product }) {
   const isSaved = wishlist.includes(product.id);
   const image = product.images[0];
   const [authModal, setAuthModal] = useState<"cart" | "wishlist" | null>(null);
+  const [quickViewOpen, setQuickViewOpen] = useState(false);
 
   function handleAddToCart() {
     if (!currentUser) { setAuthModal("cart"); return; }
@@ -505,6 +737,11 @@ export function ProductCard({ product }: { product: Product }) {
         onClose={() => setAuthModal(null)}
         action={authModal ?? "cart"}
       />
+      <QuickViewModal
+        product={product}
+        open={quickViewOpen}
+        onClose={() => setQuickViewOpen(false)}
+      />
       <article className="group min-w-0 animate-fade-up shimmer-card relative">
         {/* Image container */}
         <div className="product-photo relative overflow-hidden bg-secondary rounded-2xl card-luxury">
@@ -513,11 +750,11 @@ export function ProductCard({ product }: { product: Product }) {
               <img
                 src={image}
                 alt={product.name}
-                className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
+                className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.07]"
                 loading="lazy"
               />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
           </Link>
 
           {/* Badges */}
@@ -534,31 +771,54 @@ export function ProductCard({ product }: { product: Product }) {
             )}
           </div>
 
-          {/* Wishlist button */}
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            aria-label={isSaved ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
-            className="absolute right-3 top-3 size-9 rounded-full bg-background/90 border-0 shadow-md transition-all duration-200 hover:scale-110 hover:bg-background"
-            onClick={handleWishlist}
-          >
-            <Heart
-              className={`size-4 transition-all duration-300 ${
-                isSaved ? "fill-rose text-rose scale-110" : "text-foreground/70"
-              }`}
-            />
-          </Button>
+          {/* Action buttons (top right: wishlist & quick view) */}
+          <div className="absolute right-3 top-3 flex flex-col gap-1.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              aria-label={isSaved ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
+              className="size-8 rounded-full bg-background/90 border-0 shadow-md transition-all duration-200 hover:scale-110 hover:bg-background"
+              onClick={handleWishlist}
+            >
+              <Heart
+                className={`size-3.5 transition-all duration-300 ${
+                  isSaved ? "fill-rose text-rose scale-110" : "text-foreground/70"
+                }`}
+              />
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              aria-label={`Quick view ${product.name}`}
+              className="size-8 rounded-full bg-background/90 border-0 shadow-md opacity-0 translate-x-2 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0 hover:scale-110 hover:bg-background"
+              onClick={() => setQuickViewOpen(true)}
+            >
+              <Eye className="size-3.5 text-foreground/70" />
+            </Button>
+          </div>
 
-          {/* Add to cart — slides up on hover */}
-          <Button
-            type="button"
-            size="sm"
-            className="absolute inset-x-3 bottom-3 translate-y-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100 shadow-lg gap-1.5 rounded-xl"
-            onClick={handleAddToCart}
-          >
-            <ShoppingCart className="size-3.5" /> Add to cart
-          </Button>
+          {/* Bottom hover bar: Quick view + Add to cart */}
+          <div className="absolute inset-x-3 bottom-3 flex gap-2 translate-y-3 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 focus-within:translate-y-0 focus-within:opacity-100">
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              className="px-3 rounded-xl shadow-md text-xs font-semibold backdrop-blur-md bg-background/90 hover:bg-background"
+              onClick={() => setQuickViewOpen(true)}
+            >
+              Quick view
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              className="flex-1 shadow-lg gap-1.5 rounded-xl text-xs font-semibold"
+              onClick={handleAddToCart}
+            >
+              <ShoppingCart className="size-3.5" /> Add
+            </Button>
+          </div>
         </div>
 
         {/* Product info */}
