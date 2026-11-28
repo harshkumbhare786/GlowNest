@@ -488,3 +488,13 @@
   transition: transform 0.38s cubic-bezier(0.22,1,0.36,1);
 }
 .mobile-drawer.open { transform: translateX(0); }
+
+/* Hide scrollbar (keep scroll functionality) */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+
+/* Fill rose color utility */
+.fill-rose { fill: var(--color-rose); }
