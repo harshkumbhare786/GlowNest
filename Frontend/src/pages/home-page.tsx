@@ -28,28 +28,28 @@ const categoryNotes: Record<string, string> = {
 /* ─── Hero slides data ─── */
 const heroSlides = [
   {
-    image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=1920&q=80&auto=format&fit=crop",
+    image: "/Hero1.png",
     headline: "Your Skin. Your Kind of Beautiful.",
     description: "Discover everyday essentials that make caring for your skin feel effortless.",
     cta: "Explore Skincare",
     ctaLink: "/shop",
   },
   {
-    image: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=1920&q=80&auto=format&fit=crop",
+    image: "/Hero2.png",
     headline: "Beauty Begins With You.",
     description: "Find your favorites, express your style and celebrate your individuality.",
     cta: "Discover Beauty",
     ctaLink: "/shop",
   },
   {
-    image: "https://images.unsplash.com/photo-1570194065650-d99fb4b38757?w=1920&q=80&auto=format&fit=crop",
+    image: "/Hero3.png",
     headline: "A Ritual Worth Looking Forward To.",
     description: "Thoughtful essentials for your everyday moments of self-care.",
     cta: "Shop Collection",
     ctaLink: "/shop",
   },
   {
-    image: "https://images.unsplash.com/photo-1612817288484-6f916006741a?w=1920&q=80&auto=format&fit=crop",
+    image: "/Hero4.png",
     headline: "Make Every Day a Glow Day.",
     description: "Explore carefully selected beauty essentials made for your daily routine.",
     cta: "Shop Best Sellers",
@@ -258,6 +258,9 @@ export function HomePage() {
                 className={`h-full w-full object-cover object-center ${
                   i === currentSlide ? "animate-kenburns" : ""
                 }`}
+                onError={(e) => {
+                  e.currentTarget.src = "/Hero1.png";
+                }}
                 {...(i === 0 ? { fetchPriority: "high" as const } : { loading: "lazy" as const })}
               />
             </div>
