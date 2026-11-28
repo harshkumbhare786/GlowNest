@@ -1,10 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Check, Droplets, Leaf, ShieldCheck, Sparkles, Star, Truck } from "lucide-react";
-import heroAsset from "@/assets/glownest-hero.jpg.asset.json";
-import serumAsset from "@/assets/product-serum.jpg.asset.json";
-import moisturizerAsset from "@/assets/product-moisturizer.jpg.asset.json";
-import cleanserAsset from "@/assets/product-cleanser.jpg.asset.json";
-import sunscreenAsset from "@/assets/product-sunscreen.jpg.asset.json";
+import { ArrowRight, Droplets, Leaf, ShieldCheck, Sparkles, Star, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useShop } from "@/components/shop-provider";
 import { ProductGrid, SectionHeading } from "@/components/store-ui";
@@ -35,148 +30,74 @@ export function HomePage() {
   return (
     <>
       {/* ── Hero ── */}
-      <section className="relative isolate min-h-[92vh] overflow-hidden bg-[#F5F0E8]">
+      <section className="relative isolate overflow-hidden bg-[#F5F0E8]">
 
-        {/* Morphing background blobs */}
-        <div className="pointer-events-none absolute -left-32 -top-32 h-[500px] w-[500px] animate-morph bg-sage/40 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 right-0 h-[420px] w-[420px] animate-morph-delay bg-blush/60 blur-3xl" />
-        <div className="pointer-events-none absolute left-1/2 top-1/3 h-[300px] w-[300px] -translate-x-1/2 animate-morph bg-primary/5 blur-2xl" />
+        {/* Full-width banner image */}
+        <div className="relative h-[520px] w-full overflow-hidden sm:h-[600px] lg:h-[680px]">
+          <img
+            src="/hero-banner.jpg"
+            alt="GlowNest — skincare collection"
+            className="size-full object-cover object-center"
+          />
+          {/* Gradient overlay so text is readable */}
+          <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/20 to-transparent" />
 
-        <div className="store-container relative grid min-h-[92vh] items-center gap-12 py-16 lg:grid-cols-[1fr_1fr] lg:gap-6">
+          {/* Text overlay */}
+          <div className="absolute inset-0 flex items-center">
+            <div className="store-container w-full">
+              <div className="max-w-lg">
 
-          {/* ── Left: text content ── */}
-          <div className="relative z-10 flex flex-col">
-
-            {/* Eyebrow pill */}
-            <div className="animate-fade-up inline-flex w-fit items-center gap-2 rounded-full border border-primary/20 bg-white/70 px-4 py-1.5 shadow-sm backdrop-blur-sm"
-              style={{ animationDelay: "0ms" }}>
-              <span className="size-1.5 rounded-full bg-primary animate-gentle-pulse inline-block" />
-              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">New season edit</span>
-            </div>
-
-            {/* Headline */}
-            <h1 className="animate-fade-up mt-6 font-display leading-[0.9] text-ink"
-              style={{ fontSize: "clamp(3.2rem, 7vw, 6rem)", animationDelay: "80ms" }}>
-              Your skin,{" "}
-              <span className="animate-text-shimmer">beautifully</span>
-              <br />nourished.
-            </h1>
-
-            {/* Subtext */}
-            <p className="animate-fade-up mt-6 max-w-md text-sm leading-7 text-foreground/70 sm:text-base"
-              style={{ animationDelay: "160ms" }}>
-              Gentle, plant-minded rituals for every kind of day. No overwhelm — just the right essentials, made with care.
-            </p>
-
-            {/* CTAs */}
-            <div className="animate-fade-up mt-8 flex flex-wrap gap-3"
-              style={{ animationDelay: "240ms" }}>
-              <Button asChild size="lg"
-                className="rounded-full px-7 shadow-lg shadow-primary/25 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/35">
-                <Link to="/shop">Shop the collection <ArrowRight className="ml-1 size-4" /></Link>
-              </Button>
-              <Button asChild variant="outline" size="lg"
-                className="rounded-full border-primary/30 px-7 transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:bg-primary/5">
-                <Link to="/about">Our story</Link>
-              </Button>
-            </div>
-
-            {/* Trust badges */}
-            <div className="animate-fade-up mt-9 flex flex-wrap gap-4"
-              style={{ animationDelay: "320ms" }}>
-              {[
-                { icon: <Check className="size-3.5" />, label: "Thoughtful ingredients" },
-                { icon: <Check className="size-3.5" />, label: "Real routines" },
-                { icon: <Check className="size-3.5" />, label: "Free delivery ₹1,499+" },
-              ].map((badge) => (
-                <span key={badge.label}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/60 px-3 py-1 text-xs text-muted-foreground shadow-sm backdrop-blur-sm border border-border/50">
-                  <span className="text-primary">{badge.icon}</span>
-                  {badge.label}
-                </span>
-              ))}
-            </div>
-
-            {/* Stat strip */}
-            <div className="animate-fade-up mt-10 flex gap-7 border-t border-border/50 pt-7"
-              style={{ animationDelay: "400ms" }}>
-              {[
-                { number: "50+", label: "Rituals" },
-                { number: "10k+", label: "Happy skin days" },
-                { number: "4.9★", label: "Average rating" },
-              ].map((stat) => (
-                <div key={stat.label}>
-                  <p className="font-display text-3xl font-semibold text-ink">{stat.number}</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">{stat.label}</p>
+                {/* Eyebrow pill */}
+                <div className="animate-fade-up inline-flex w-fit items-center gap-2 rounded-full border border-white/30 bg-white/15 px-4 py-1.5 backdrop-blur-sm"
+                  style={{ animationDelay: "0ms" }}>
+                  <span className="size-1.5 rounded-full bg-white animate-gentle-pulse inline-block" />
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white">New season edit</span>
                 </div>
-              ))}
-            </div>
-          </div>
 
-          {/* ── Right: image collage ── */}
-          <div className="relative hidden h-[580px] lg:block animate-slide-right" style={{ animationDelay: "100ms" }}>
+                {/* Headline */}
+                <h1 className="animate-fade-up mt-5 font-display leading-[0.9] text-white"
+                  style={{ fontSize: "clamp(2.8rem, 6vw, 5.5rem)", animationDelay: "80ms" }}>
+                  Your skin,{" "}
+                  <span className="italic">beautifully</span>
+                  <br />nourished.
+                </h1>
 
-            {/* Main large card */}
-            <div className="animate-float absolute left-[5%] top-[4%] h-[72%] w-[52%] overflow-hidden rounded-3xl shadow-2xl shadow-primary/15 ring-1 ring-white/50">
-              <img src={heroAsset.url} alt="GlowNest hero" className="size-full object-cover transition-transform duration-700 hover:scale-105" />
-              {/* Overlay shimmer */}
-              <div className="absolute inset-0 bg-gradient-to-t from-primary/20 via-transparent to-transparent" />
-            </div>
+                {/* Subtext */}
+                <p className="animate-fade-up mt-5 max-w-sm text-sm leading-7 text-white/85 sm:text-base"
+                  style={{ animationDelay: "160ms" }}>
+                  Gentle, plant-minded rituals for every kind of day. No overwhelm — just the right essentials, made with care.
+                </p>
 
-            {/* Top-right portrait card */}
-            <div className="animate-float-slow absolute right-[2%] top-[2%] h-[46%] w-[42%] overflow-hidden rounded-3xl shadow-xl shadow-primary/10 ring-1 ring-white/50">
-              <img src={serumAsset.url} alt="Serum" className="size-full object-cover transition-transform duration-700 hover:scale-105" />
-            </div>
+                {/* CTAs */}
+                <div className="animate-fade-up mt-7 flex flex-wrap gap-3"
+                  style={{ animationDelay: "240ms" }}>
+                  <Button asChild size="lg"
+                    className="rounded-full bg-white px-7 text-primary shadow-lg hover:bg-white/90 transition-all duration-300 hover:-translate-y-1">
+                    <Link to="/shop">Shop the collection <ArrowRight className="ml-1 size-4" /></Link>
+                  </Button>
+                  <Button asChild variant="outline" size="lg"
+                    className="rounded-full border-white/60 bg-white/10 px-7 text-white backdrop-blur-sm hover:bg-white/20 hover:border-white transition-all duration-300 hover:-translate-y-1">
+                    <Link to="/about">Our story</Link>
+                  </Button>
+                </div>
 
-            {/* Bottom-right card */}
-            <div className="animate-float-delay absolute bottom-[2%] right-[2%] h-[48%] w-[44%] overflow-hidden rounded-3xl shadow-xl shadow-primary/10 ring-1 ring-white/50">
-              <img src={moisturizerAsset.url} alt="Moisturiser" className="size-full object-cover transition-transform duration-700 hover:scale-105" />
-            </div>
+                {/* Stat strip */}
+                <div className="animate-fade-up mt-9 flex gap-7 border-t border-white/25 pt-6"
+                  style={{ animationDelay: "320ms" }}>
+                  {[
+                    { number: "50+", label: "Rituals" },
+                    { number: "10k+", label: "Happy skin days" },
+                    { number: "4.9★", label: "Average rating" },
+                  ].map((stat) => (
+                    <div key={stat.label}>
+                      <p className="font-display text-2xl font-semibold text-white">{stat.number}</p>
+                      <p className="mt-0.5 text-xs text-white/70">{stat.label}</p>
+                    </div>
+                  ))}
+                </div>
 
-            {/* Bottom-left mini card */}
-            <div className="animate-float absolute bottom-[4%] left-[5%] h-[26%] w-[32%] overflow-hidden rounded-2xl shadow-lg shadow-primary/10 ring-1 ring-white/50">
-              <img src={cleanserAsset.url} alt="Cleanser" className="size-full object-cover transition-transform duration-700 hover:scale-105" />
-            </div>
-
-            {/* Floating product badge */}
-            <div className="glass-card animate-float-slow absolute bottom-[33%] left-[-2%] flex items-center gap-3 rounded-2xl px-4 py-3 shadow-lg"
-              style={{ animationDelay: "0.6s" }}>
-              <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <Star className="size-4 fill-current text-rose" />
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-ink">Best seller</p>
-                <p className="text-[11px] text-muted-foreground">Cloud Cleanse Gel</p>
-              </div>
-            </div>
-
-            {/* Floating delivery badge */}
-            <div className="glass-card animate-float absolute right-[-1%] top-[52%] flex items-center gap-2.5 rounded-2xl px-3.5 py-2.5 shadow-md"
-              style={{ animationDelay: "1.4s" }}>
-              <span className="flex size-7 items-center justify-center rounded-lg bg-sage/60 text-primary">
-                <Truck className="size-3.5" />
-              </span>
-              <div>
-                <p className="text-[11px] font-semibold text-ink">Free delivery</p>
-                <p className="text-[10px] text-muted-foreground">Orders ₹1,499+</p>
               </div>
             </div>
-
-            {/* Decorative dot grid */}
-            <div className="pointer-events-none absolute -right-6 bottom-24 grid grid-cols-5 gap-2 opacity-25">
-              {Array.from({ length: 25 }).map((_, i) => (
-                <span key={i} className="size-1.5 rounded-full bg-primary" />
-              ))}
-            </div>
-
-            {/* Decorative circle ring */}
-            <div className="pointer-events-none absolute -left-8 top-1/2 size-24 -translate-y-1/2 rounded-full border-2 border-dashed border-primary/20 animate-[spin_20s_linear_infinite]" />
-          </div>
-
-          {/* Mobile: single hero image */}
-          <div className="relative mt-4 h-72 overflow-hidden rounded-3xl shadow-2xl lg:hidden animate-scale-in">
-            <img src={heroAsset.url} alt="GlowNest hero" className="size-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-primary/20 to-transparent" />
           </div>
         </div>
 
