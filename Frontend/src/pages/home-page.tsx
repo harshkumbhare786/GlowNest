@@ -1,9 +1,9 @@
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Droplets, Leaf, ShieldCheck, Sparkles, Star, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useShop } from "@/components/shop-provider";
 import { ProductGrid, SectionHeading } from "@/components/store-ui";
-import { useEffect, useState } from "react";
 
 const categoryNotes: Record<string, string> = {
   Cleansers: "A fresh start",
@@ -12,6 +12,8 @@ const categoryNotes: Record<string, string> = {
   Sunscreens: "Sunshine, considered",
   "Face Masks": "A slower moment",
 };
+
+const heroImages = ["/Hero1.png", "/Hero2.png"];
 
 export function HomePage() {
   const { products, selectCategory } = useShop();
@@ -23,7 +25,6 @@ export function HomePage() {
     product: products.find((p) => p.category === cat),
   }));
 
-  const heroImages = ["/Hero1.png", "/Hero2.png"];
   const [currentSlide, setCurrentSlide] = useState(0);
 
   useEffect(() => {
@@ -33,7 +34,7 @@ export function HomePage() {
     return () => clearInterval(timer);
   }, []);
 
-
+  function goToCategory(category: string) {
     selectCategory(category);
     void navigate({ to: "/shop" });
   }
@@ -43,7 +44,7 @@ export function HomePage() {
       {/* ── Hero ── */}
       <section className="relative isolate overflow-hidden bg-[#F5F0E8]">
 
-        {/* Full-width banner image */}
+        {/* Full-width banner slider */}
         <div className="relative h-[520px] w-full overflow-hidden sm:h-[600px] lg:h-[680px]">
           {heroImages.map((src, i) => (
             <img
@@ -174,10 +175,7 @@ export function HomePage() {
               { icon: <ShieldCheck />, title: "Honest formulas", copy: "Nothing extra just for the sake of it." },
               { icon: <Truck />, title: "At your doorstep", copy: "Free delivery on orders over ₹1,499." },
             ].map((item) => (
-              <div
-                key={item.title}
-                className="border-t border-border pt-4 group cursor-default transition-all duration-200 hover:pl-2"
-              >
+              <div key={item.title} className="border-t border-border pt-4 group cursor-default transition-all duration-200 hover:pl-2">
                 <span className="text-primary transition-transform duration-200 inline-block group-hover:scale-110">{item.icon}</span>
                 <h3 className="mt-3 font-display text-2xl">{item.title}</h3>
                 <p className="mt-1 text-xs leading-5 text-muted-foreground">{item.copy}</p>
@@ -195,15 +193,12 @@ export function HomePage() {
             { quote: "My routine finally feels calm. The cleanser is gentle and the whole experience is a little treat.", name: "Ananya R.", label: "Cloud Cleanse Gel Wash" },
             { quote: "The serum layers so beautifully. My skin feels fresh and happy, not sticky or overdone.", name: "Mira S.", label: "Dewdrop Vitamin C Serum" },
             { quote: "A sunscreen I actually look forward to putting on. Soft, light, and no white cast on me.", name: "Nisha P.", label: "Sun Veil SPF 50" },
-          ].map((review, i) => (
-            <figure
-              key={review.name}
-              className="border border-border bg-card p-6 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 hover:border-primary/30 rounded-sm"
-            >
+          ].map((review) => (
+            <figure key={review.name} className="border border-border bg-card p-6 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 hover:border-primary/30 rounded-sm">
               <div className="flex gap-1 text-rose" aria-label="Rated 5 out of 5">
                 {Array.from({ length: 5 }, (_, index) => <Star key={index} className="size-3.5 fill-current" />)}
               </div>
-              <blockquote className="mt-4 font-display text-2xl leading-tight">“{review.quote}”</blockquote>
+              <blockquote className="mt-4 font-display text-2xl leading-tight">"{review.quote}"</blockquote>
               <figcaption className="mt-5 text-xs text-muted-foreground">
                 {review.name} <span className="mx-1">·</span> {review.label}
               </figcaption>
