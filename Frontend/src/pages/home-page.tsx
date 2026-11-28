@@ -39,66 +39,10 @@ export function HomePage() {
             alt="GlowNest — skincare collection"
             className="size-full object-cover object-center"
           />
-          {/* Gradient overlay so text is readable */}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/20 to-transparent" />
+          {/* Gradient overlay */}
+          <div className="absolute inset-0 bg-gradient-to-r from-black/10 via-transparent to-transparent" />
 
-          {/* Text overlay */}
-          <div className="absolute inset-0 flex items-center">
-            <div className="store-container w-full">
-              <div className="max-w-lg">
 
-                {/* Eyebrow pill */}
-                <div className="animate-fade-up inline-flex w-fit items-center gap-2 rounded-full border border-white/30 bg-white/15 px-4 py-1.5 backdrop-blur-sm"
-                  style={{ animationDelay: "0ms" }}>
-                  <span className="size-1.5 rounded-full bg-white animate-gentle-pulse inline-block" />
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white">New season edit</span>
-                </div>
-
-                {/* Headline */}
-                <h1 className="animate-fade-up mt-5 font-display leading-[0.9] text-white"
-                  style={{ fontSize: "clamp(2.8rem, 6vw, 5.5rem)", animationDelay: "80ms" }}>
-                  Your skin,{" "}
-                  <span className="italic">beautifully</span>
-                  <br />nourished.
-                </h1>
-
-                {/* Subtext */}
-                <p className="animate-fade-up mt-5 max-w-sm text-sm leading-7 text-white/85 sm:text-base"
-                  style={{ animationDelay: "160ms" }}>
-                  Gentle, plant-minded rituals for every kind of day. No overwhelm — just the right essentials, made with care.
-                </p>
-
-                {/* CTAs */}
-                <div className="animate-fade-up mt-7 flex flex-wrap gap-3"
-                  style={{ animationDelay: "240ms" }}>
-                  <Button asChild size="lg"
-                    className="rounded-full bg-white px-7 text-primary shadow-lg hover:bg-white/90 transition-all duration-300 hover:-translate-y-1">
-                    <Link to="/shop">Shop the collection <ArrowRight className="ml-1 size-4" /></Link>
-                  </Button>
-                  <Button asChild variant="outline" size="lg"
-                    className="rounded-full border-white/60 bg-white/10 px-7 text-white backdrop-blur-sm hover:bg-white/20 hover:border-white transition-all duration-300 hover:-translate-y-1">
-                    <Link to="/about">Our story</Link>
-                  </Button>
-                </div>
-
-                {/* Stat strip */}
-                <div className="animate-fade-up mt-9 flex gap-7 border-t border-white/25 pt-6"
-                  style={{ animationDelay: "320ms" }}>
-                  {[
-                    { number: "50+", label: "Rituals" },
-                    { number: "10k+", label: "Happy skin days" },
-                    { number: "4.9★", label: "Average rating" },
-                  ].map((stat) => (
-                    <div key={stat.label}>
-                      <p className="font-display text-2xl font-semibold text-white">{stat.number}</p>
-                      <p className="mt-0.5 text-xs text-white/70">{stat.label}</p>
-                    </div>
-                  ))}
-                </div>
-
-              </div>
-            </div>
-          </div>
         </div>
 
         {/* Bottom wave divider */}
