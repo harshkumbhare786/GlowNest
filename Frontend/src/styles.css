@@ -328,3 +328,163 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   PHASE 1 — LUXURY DESIGN SYSTEM ADDITIONS
+   ══════════════════════════════════════════════════════════════ */
+
+/* New luxury color tokens */
+:root {
+  --warm-ivory:  #FAF7F2;
+  --soft-cream:  #F2EAE0;
+  --muted-rose:  #D9B8AD;
+  --deep-cocoa:  #44352F;
+  --warm-charcoal: #292522;
+}
+
+/* Ken Burns zoom — applied to hero images */
+@keyframes kenburns {
+  0%   { transform: scale(1)    translateX(0%)   translateY(0%); }
+  50%  { transform: scale(1.08) translateX(-1%)  translateY(-1%); }
+  100% { transform: scale(1)    translateX(0%)   translateY(0%); }
+}
+.animate-kenburns { animation: kenburns 14s ease-in-out infinite; }
+
+/* Scroll-reveal — add class via JS or Intersection Observer hook */
+@keyframes scroll-reveal {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.reveal { animation: scroll-reveal 0.65s cubic-bezier(0.22,1,0.36,1) both; }
+
+/* Hero progress bar */
+@keyframes progress-bar {
+  from { width: 0%; }
+  to   { width: 100%; }
+}
+.hero-progress-bar {
+  height: 2px;
+  background: rgba(255,255,255,0.9);
+  animation: progress-bar linear both;
+}
+
+/* Parallax utility (transform driven by JS custom property) */
+.parallax { transform: translateY(var(--parallax-y, 0px)) scale(1.08); will-change: transform; transition: transform 0.1s linear; }
+
+/* Enhanced button press */
+.btn-press { transition: transform 0.12s cubic-bezier(0.22,1,0.36,1), box-shadow 0.12s ease; }
+.btn-press:active { transform: scale(0.96); }
+
+/* Magnetic hover (JS sets --mx / --my) */
+.magnetic { transition: transform 0.3s cubic-bezier(0.22,1,0.36,1); transform: translate(var(--mx,0px),var(--my,0px)); }
+
+/* Card shimmer on hover */
+@keyframes card-shimmer {
+  0%   { background-position: -300% 0; }
+  100% { background-position: 300% 0; }
+}
+.shimmer-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, oklch(1 0 0 / 0.14) 50%, transparent 60%);
+  background-size: 300% 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  border-radius: inherit;
+}
+.shimmer-card:hover::after { opacity: 1; animation: card-shimmer 0.8s ease both; }
+
+/* Editorial text reveal */
+@keyframes text-reveal {
+  from { clip-path: inset(0 100% 0 0); opacity: 0; }
+  to   { clip-path: inset(0 0% 0 0);   opacity: 1; }
+}
+.text-reveal { animation: text-reveal 0.9s cubic-bezier(0.22,1,0.36,1) both; }
+
+/* Announcement bar scroll */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.marquee-track { animation: marquee 22s linear infinite; white-space: nowrap; display: inline-flex; }
+.marquee-track:hover { animation-play-state: paused; }
+
+/* Slide in from bottom (drawer / modal) */
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(100%); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-slide-up { animation: slide-up 0.4s cubic-bezier(0.22,1,0.36,1) both; }
+
+/* Slide in from left */
+@keyframes slide-in-left {
+  from { opacity: 0; transform: translateX(-100%); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.animate-slide-left { animation: slide-in-left 0.4s cubic-bezier(0.22,1,0.36,1) both; }
+
+/* Backdrop blur overlay */
+.backdrop-overlay {
+  background: oklch(0.15 0.015 151 / 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* Luxury divider gradient */
+.divider-gradient {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-border) 30%, var(--color-border) 70%, transparent);
+}
+
+/* Category card text lift */
+@keyframes lift-text {
+  from { transform: translateY(6px); opacity: 0.6; }
+  to   { transform: translateY(0);   opacity: 1; }
+}
+.group:hover .lift-text { animation: lift-text 0.3s cubic-bezier(0.22,1,0.36,1) both; }
+
+/* Rotating announcement messages */
+@keyframes fade-cycle {
+  0%, 30%   { opacity: 1; transform: translateY(0); }
+  35%, 95%  { opacity: 0; transform: translateY(-8px); }
+  100%      { opacity: 1; transform: translateY(0); }
+}
+
+/* Soft gradient overlay for hero */
+.hero-gradient-overlay {
+  background: linear-gradient(to bottom, transparent 50%, oklch(0.15 0.02 151 / 0.55) 100%);
+}
+
+/* Product card luxury shadow */
+.card-luxury {
+  transition: box-shadow 0.3s ease, transform 0.3s cubic-bezier(0.22,1,0.36,1);
+}
+.card-luxury:hover {
+  box-shadow: 0 20px 60px -12px oklch(0.25 0.035 151 / 0.18), 0 8px 20px -4px oklch(0.25 0.035 151 / 0.08);
+  transform: translateY(-3px);
+}
+
+/* Pill badge */
+.badge-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+/* Search expand */
+.search-expand {
+  transition: width 0.35s cubic-bezier(0.22,1,0.36,1), opacity 0.25s ease;
+}
+
+/* Mobile drawer */
+.mobile-drawer {
+  transform: translateX(-100%);
+  transition: transform 0.38s cubic-bezier(0.22,1,0.36,1);
+}
+.mobile-drawer.open { transform: translateX(0); }
