@@ -10,23 +10,9 @@ const paymentRoutes = require("./routes/paymentRoutes");
 
 const app = express();
 
-const allowedOrigins = process.env.CLIENT_ORIGIN
-  ? process.env.CLIENT_ORIGIN.split(",").map((origin) => origin.trim()).filter(Boolean)
-  : ["*"];
-
 app.use(
   cors({
-    origin(origin, callback) {
-      // Allow requests with no origin (mobile apps, curl, Postman)
-      if (!origin) return callback(null, true);
-      // Wildcard — allow everything (fallback when CLIENT_ORIGIN is not set)
-      if (allowedOrigins.includes("*")) return callback(null, true);
-      // Always allow localhost in any form
-      if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return callback(null, true);
-      // Check against explicit allowed list
-      if (allowedOrigins.includes(origin)) return callback(null, true);
-      callback(new Error(`CORS: origin ${origin} not allowed`));
-    },
+    origin: true,
     credentials: true,
   }),
 );
