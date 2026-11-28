@@ -44,17 +44,13 @@ app.use("/api/payment", paymentRoutes);
 
 const PORT = process.env.PORT || 5000;
 
-// Connect to DB once (Vercel reuses the connection across invocations)
-connectDB().catch((error) => {
-  console.error("Failed to connect to DB:", error.message);
-});
-
-// Local dev: start the HTTP server directly
-if (process.env.NODE_ENV !== "production") {
-  app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+connectDB()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  })
+  .catch((error) => {
+    console.error("Failed to start server:", error.message);
+    process.exit(1);
   });
-}
-
-// Vercel serverless: export the app as the request handler
-module.exports = app;
