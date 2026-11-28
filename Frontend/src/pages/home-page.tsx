@@ -30,7 +30,7 @@ export function HomePage() {
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % heroImages.length);
-    }, 4000);
+    }, 6000);
     return () => clearInterval(timer);
   }, []);
 
@@ -47,7 +47,7 @@ export function HomePage() {
         {/* Full-width banner slider */}
         <div className="relative h-[520px] w-full overflow-hidden sm:h-[600px] lg:h-[680px]">
           <div
-            className="flex h-full transition-transform duration-700 ease-in-out"
+            className="flex h-full transition-transform duration-1000 ease-in-out"
             style={{ transform: `translateX(-${currentSlide * 100}%)`, width: `${heroImages.length * 100}%` }}
           >
             {heroImages.map((src, i) => (
