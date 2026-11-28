@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Heart, ShoppingBag, Sparkles, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { EmptyState, ProductGrid } from "@/components/store-ui";
+import { EmptyState, ProductGrid, ProductGridSkeleton } from "@/components/store-ui";
 import { useShop } from "@/components/shop-provider";
 
 export function WishlistPage() {
@@ -32,12 +32,8 @@ export function WishlistPage() {
   if (!hydrated) {
     return (
       <div className="store-container py-16" aria-busy="true">
-        <div className="h-10 w-48 animate-pulse rounded-lg bg-muted" />
-        <div className="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="aspect-[4/5] animate-pulse rounded-2xl bg-muted" />
-          ))}
-        </div>
+        <div className="h-10 w-48 animate-pulse rounded-lg bg-secondary/80 mb-8" />
+        <ProductGridSkeleton count={4} />
       </div>
     );
   }

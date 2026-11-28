@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useShop } from "@/components/shop-provider";
-import { ProductGrid, SectionHeading } from "@/components/store-ui";
+import { ProductGrid, ProductGridSkeleton, SectionHeading } from "@/components/store-ui";
 
 /* ─── Category notes ─── */
 const categoryNotes: Record<string, string> = {
@@ -274,7 +274,7 @@ export function HomePage() {
             <div className="text-center text-white px-6 max-w-3xl mx-auto">
               {/* Headline with word-by-word animation */}
               <h1
-                className="font-display text-4xl font-semibold leading-[1.05] sm:text-5xl lg:text-7xl transition-all duration-[600ms] ease-out"
+                className="font-display text-3xl font-semibold leading-[1.1] sm:text-5xl lg:text-7xl transition-all duration-[600ms] ease-out"
                 style={{
                   opacity: textVisible ? 1 : 0,
                   transform: textVisible ? "translateY(0)" : "translateY(24px)",
@@ -285,7 +285,7 @@ export function HomePage() {
 
               {/* Description fades up */}
               <p
-                className="mx-auto mt-5 max-w-lg text-sm leading-7 text-white/85 sm:text-base transition-all duration-[600ms] ease-out delay-[150ms]"
+                className="mx-auto mt-4 sm:mt-5 max-w-lg text-xs leading-6 text-white/85 sm:text-base sm:leading-7 transition-all duration-[600ms] ease-out delay-[150ms]"
                 style={{
                   opacity: textVisible ? 1 : 0,
                   transform: textVisible ? "translateY(0)" : "translateY(16px)",
@@ -296,7 +296,7 @@ export function HomePage() {
 
               {/* CTA button animates in */}
               <div
-                className="mt-8 transition-all duration-[600ms] ease-out delay-[300ms]"
+                className="mt-6 sm:mt-8 transition-all duration-[600ms] ease-out delay-[300ms]"
                 style={{
                   opacity: textVisible ? 1 : 0,
                   transform: textVisible ? "translateY(0)" : "translateY(12px)",
@@ -305,7 +305,7 @@ export function HomePage() {
                 <Button
                   asChild
                   size="lg"
-                  className="bg-white text-[var(--warm-charcoal)] font-semibold shadow-2xl hover:bg-white/90 hover:-translate-y-0.5 transition-all duration-200 rounded-full px-8"
+                  className="bg-white text-[var(--warm-charcoal)] font-semibold shadow-2xl hover:bg-white/90 hover:-translate-y-0.5 transition-all duration-200 rounded-full px-7 sm:px-8 text-xs sm:text-sm h-11 sm:h-12"
                 >
                   <Link to={slide.ctaLink}>
                     {slide.cta} <ArrowRight className="size-4 ml-1" />
@@ -315,12 +315,12 @@ export function HomePage() {
             </div>
           </div>
 
-          {/* Prev / Next arrows */}
+          {/* Prev / Next arrows (desktop & tablet, swipe used on mobile) */}
           <button
             type="button"
             onClick={prevSlide}
             aria-label="Previous slide"
-            className="absolute left-4 top-1/2 z-10 flex size-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 backdrop-blur-md border border-white/20 shadow-lg transition-all duration-200 hover:scale-110 hover:bg-white/30 sm:left-8"
+            className="absolute left-3 sm:left-8 top-1/2 z-10 hidden sm:flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/20 backdrop-blur-md border border-white/25 shadow-lg transition-all duration-200 hover:scale-110 hover:bg-white/35"
           >
             <ChevronLeft className="size-5 text-white" />
           </button>
@@ -328,7 +328,7 @@ export function HomePage() {
             type="button"
             onClick={nextSlide}
             aria-label="Next slide"
-            className="absolute right-4 top-1/2 z-10 flex size-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 backdrop-blur-md border border-white/20 shadow-lg transition-all duration-200 hover:scale-110 hover:bg-white/30 sm:right-8"
+            className="absolute right-3 sm:right-8 top-1/2 z-10 hidden sm:flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/20 backdrop-blur-md border border-white/25 shadow-lg transition-all duration-200 hover:scale-110 hover:bg-white/35"
           >
             <ChevronRight className="size-5 text-white" />
           </button>
@@ -454,31 +454,12 @@ export function HomePage() {
               </Button>
             }
           />
-          {/* Desktop grid */}
-          <div className="hidden md:block">
+          {/* Responsive product grid (2-col mobile, 4-col desktop) */}
+          {featured.length === 0 ? (
+            <ProductGridSkeleton count={4} />
+          ) : (
             <ProductGrid products={featured} />
-          </div>
-          {/* Mobile horizontal scroll */}
-          <div className="flex gap-4 overflow-x-auto pb-4 md:hidden snap-x snap-mandatory scrollbar-hide">
-            {featured.map((product) => (
-              <div key={product.id} className="w-56 shrink-0 snap-start">
-                <div className="animate-fade-up">
-                  <div className="product-photo relative overflow-hidden bg-secondary rounded-2xl">
-                    <Link to="/product/$slug" params={{ slug: product.slug }}>
-                      {product.images[0] && (
-                        <img src={product.images[0]} alt={product.name} className="size-full object-cover" loading="lazy" />
-                      )}
-                    </Link>
-                  </div>
-                  <Link to="/product/$slug" params={{ slug: product.slug }} className="mt-2 block">
-                    <span className="text-[10px] uppercase text-muted-foreground tracking-wider">{product.category}</span>
-                    <span className="mt-0.5 block text-sm font-semibold">{product.name}</span>
-                    <span className="mt-1 block text-sm font-bold">{product.price}</span>
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
+          )}
         </div>
       </section>
 
@@ -542,7 +523,11 @@ export function HomePage() {
               </Button>
             }
           />
-          <ProductGrid products={bestSellers} />
+          {bestSellers.length === 0 ? (
+            <ProductGridSkeleton count={4} />
+          ) : (
+            <ProductGrid products={bestSellers} />
+          )}
         </div>
       </section>
 

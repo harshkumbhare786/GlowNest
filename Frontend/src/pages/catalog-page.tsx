@@ -18,7 +18,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useShop } from "@/components/shop-provider";
 import { formatPrice } from "@/lib/commerce";
-import { ProductCard } from "@/components/store-ui";
+import { ProductCard, ProductGridSkeleton } from "@/components/store-ui";
 import { skinTypes } from "@/data/products";
 import type { Product } from "@/data/products";
 import { AuthGuardModal } from "@/components/auth-guard-modal";
@@ -188,6 +188,7 @@ export function CatalogPage() {
     setSearchTerm,
     selectedCategory,
     selectCategory,
+    hydrated,
   } = useShop();
 
   const [skinType, setSkinType] = useState("");
@@ -378,6 +379,24 @@ export function CatalogPage() {
     </div>
   );
 
+  /* ── loading skeleton ── */
+  if (!hydrated) {
+    return (
+      <div className="min-h-screen bg-background">
+        <div className="border-b border-border bg-secondary/30 py-12">
+          <div className="store-container">
+            <div className="h-4 w-32 rounded bg-secondary/80 animate-pulse" />
+            <div className="mt-3 h-8 w-64 rounded bg-secondary/80 animate-pulse" />
+            <div className="mt-3 h-4 w-96 max-w-full rounded bg-secondary/80 animate-pulse" />
+          </div>
+        </div>
+        <div className="store-container py-8">
+          <ProductGridSkeleton count={8} />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
       {/* ── Page header banner ── */}
@@ -414,17 +433,17 @@ export function CatalogPage() {
       </div>
 
       <div className="store-container py-8">
-        {/* ── Active filter chips ── */}
+        {/* ── Active filter chips (horizontally scrollable on mobile) ── */}
         {activeFilters.length > 0 && (
-          <div className="mb-5 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-muted-foreground">Active filters:</span>
+          <div className="mb-5 flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto scrollbar-hide pb-1">
+            <span className="text-xs font-medium text-muted-foreground shrink-0">Active filters:</span>
             {activeFilters.map((f) => (
               <ActiveChip key={f.key} label={f.label} onRemove={f.remove} />
             ))}
             <button
               type="button"
               onClick={clearAll}
-              className="text-[11px] text-muted-foreground underline-offset-2 hover:text-rose hover:underline"
+              className="text-[11px] text-muted-foreground underline-offset-2 hover:text-rose hover:underline shrink-0"
             >
               Clear all
             </button>

@@ -373,10 +373,34 @@ function Navbar() {
                   {link.sub && <span className="text-xs text-muted-foreground">{link.sub}</span>}
                 </Link>
               ))}
+
+              {/* Mobile categories quick list */}
+              <div className="mt-2 border-t border-border pt-3">
+                <span className="px-3 text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">
+                  Browse by category
+                </span>
+                <div className="mt-1.5 grid grid-cols-2 gap-1.5 px-1">
+                  {["Cleansers", "Serums", "Moisturisers", "Sunscreens", "Face Masks"].map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => {
+                        selectCategory(cat);
+                        setMobileOpen(false);
+                        void navigate({ to: "/shop" });
+                      }}
+                      className="rounded-lg bg-secondary/50 px-2.5 py-2 text-left text-xs font-medium text-foreground hover:bg-primary/10 hover:text-primary transition-colors"
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <Link
                 to="/admin"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-medium transition-colors duration-200 hover:bg-secondary hover:text-primary"
+                className="mt-2 flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-medium transition-colors duration-200 hover:bg-secondary hover:text-primary"
               >
                 <LayoutDashboard className="size-4" /> Admin console
               </Link>
@@ -712,6 +736,7 @@ export function ProductCard({ product }: { product: Product }) {
   const image = product.images[0];
   const [authModal, setAuthModal] = useState<"cart" | "wishlist" | null>(null);
   const [quickViewOpen, setQuickViewOpen] = useState(false);
+  const [imageLoaded, setImageLoaded] = useState(false);
 
   function handleAddToCart() {
     if (!currentUser) { setAuthModal("cart"); return; }
@@ -742,109 +767,163 @@ export function ProductCard({ product }: { product: Product }) {
         open={quickViewOpen}
         onClose={() => setQuickViewOpen(false)}
       />
-      <article className="group min-w-0 animate-fade-up shimmer-card relative">
-        {/* Image container */}
-        <div className="product-photo relative overflow-hidden bg-secondary rounded-2xl card-luxury">
-          <Link to="/product/$slug" params={{ slug: product.slug }} aria-label={`View ${product.name}`}>
-            {image && (
-              <img
-                src={image}
-                alt={product.name}
-                className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.07]"
-                loading="lazy"
-              />
+      <article className="group min-w-0 animate-fade-up shimmer-card relative flex flex-col justify-between h-full">
+        <div>
+          {/* Image container */}
+          <div className="product-photo relative overflow-hidden bg-secondary rounded-2xl card-luxury aspect-[4/5]">
+            {!imageLoaded && (
+              <div className="absolute inset-0 bg-secondary/80 skeleton-pulse pointer-events-none" />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+            <Link to="/product/$slug" params={{ slug: product.slug }} aria-label={`View ${product.name}`}>
+              {image && (
+                <img
+                  src={image}
+                  alt={product.name}
+                  onLoad={() => setImageLoaded(true)}
+                  className={`size-full object-cover transition-transform duration-700 group-hover:scale-[1.07] ${
+                    imageLoaded ? "opacity-100" : "opacity-0"
+                  }`}
+                  loading="lazy"
+                />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+            </Link>
+
+            {/* Badges */}
+            <div className="absolute left-2.5 top-2.5 sm:left-3 sm:top-3 flex flex-col gap-1.5">
+              {product.discount > 0 && (
+                <span className="badge-pill bg-rose text-white shadow-sm text-[9px] sm:text-[10px]">
+                  -{product.discount}%
+                </span>
+              )}
+              {product.bestSeller && (
+                <span className="badge-pill bg-primary text-primary-foreground shadow-sm text-[9px] sm:text-[10px]">
+                  Best seller
+                </span>
+              )}
+            </div>
+
+            {/* Action buttons (top right: wishlist & quick view) */}
+            <div className="absolute right-2.5 top-2.5 sm:right-3 sm:top-3 flex flex-col gap-1.5 z-10">
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label={isSaved ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
+                className="size-8 rounded-full bg-background/90 border-0 shadow-md transition-all duration-200 hover:scale-110 hover:bg-background"
+                onClick={handleWishlist}
+              >
+                <Heart
+                  className={`size-3.5 transition-all duration-300 ${
+                    isSaved ? "fill-rose text-rose scale-110" : "text-foreground/70"
+                  }`}
+                />
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label={`Quick view ${product.name}`}
+                className="size-8 rounded-full bg-background/90 border-0 shadow-md opacity-100 sm:opacity-0 sm:translate-x-2 sm:group-hover:opacity-100 sm:group-hover:translate-x-0 transition-all duration-200 hover:scale-110 hover:bg-background"
+                onClick={() => setQuickViewOpen(true)}
+              >
+                <Eye className="size-3.5 text-foreground/70" />
+              </Button>
+            </div>
+
+            {/* Bottom hover bar: Quick view + Add to cart (Desktop) */}
+            <div className="absolute inset-x-3 bottom-3 hidden sm:flex gap-2 translate-y-3 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 focus-within:translate-y-0 focus-within:opacity-100">
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                className="px-3 rounded-xl shadow-md text-xs font-semibold backdrop-blur-md bg-background/90 hover:bg-background"
+                onClick={() => setQuickViewOpen(true)}
+              >
+                Quick view
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                className="flex-1 shadow-lg gap-1.5 rounded-xl text-xs font-semibold"
+                onClick={handleAddToCart}
+              >
+                <ShoppingCart className="size-3.5" /> Add
+              </Button>
+            </div>
+          </div>
+
+          {/* Product info */}
+          <Link to="/product/$slug" params={{ slug: product.slug }} className="mt-3 block group/title">
+            <span className="text-[10px] uppercase text-muted-foreground tracking-widest">{product.category}</span>
+            <span className="mt-0.5 block text-sm font-semibold transition-colors duration-200 group-hover/title:text-primary leading-snug line-clamp-1">
+              {product.name}
+            </span>
           </Link>
 
-          {/* Badges */}
-          <div className="absolute left-3 top-3 flex flex-col gap-1.5">
-            {product.discount > 0 && (
-              <span className="badge-pill bg-rose text-white shadow-sm">
-                -{product.discount}%
+          <div className="mt-1.5 flex items-center justify-between gap-2">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-sm font-bold text-foreground">
+                {formatPrice(product.price)}
               </span>
-            )}
-            {product.bestSeller && (
-              <span className="badge-pill bg-primary text-primary-foreground shadow-sm">
-                Best seller
-              </span>
-            )}
-          </div>
-
-          {/* Action buttons (top right: wishlist & quick view) */}
-          <div className="absolute right-3 top-3 flex flex-col gap-1.5">
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              aria-label={isSaved ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
-              className="size-8 rounded-full bg-background/90 border-0 shadow-md transition-all duration-200 hover:scale-110 hover:bg-background"
-              onClick={handleWishlist}
-            >
-              <Heart
-                className={`size-3.5 transition-all duration-300 ${
-                  isSaved ? "fill-rose text-rose scale-110" : "text-foreground/70"
-                }`}
-              />
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              aria-label={`Quick view ${product.name}`}
-              className="size-8 rounded-full bg-background/90 border-0 shadow-md opacity-0 translate-x-2 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0 hover:scale-110 hover:bg-background"
-              onClick={() => setQuickViewOpen(true)}
-            >
-              <Eye className="size-3.5 text-foreground/70" />
-            </Button>
-          </div>
-
-          {/* Bottom hover bar: Quick view + Add to cart */}
-          <div className="absolute inset-x-3 bottom-3 flex gap-2 translate-y-3 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 focus-within:translate-y-0 focus-within:opacity-100">
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              className="px-3 rounded-xl shadow-md text-xs font-semibold backdrop-blur-md bg-background/90 hover:bg-background"
-              onClick={() => setQuickViewOpen(true)}
-            >
-              Quick view
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              className="flex-1 shadow-lg gap-1.5 rounded-xl text-xs font-semibold"
-              onClick={handleAddToCart}
-            >
-              <ShoppingCart className="size-3.5" /> Add
-            </Button>
+              {product.originalPrice > product.price && (
+                <span className="text-[11px] text-muted-foreground line-through">{formatPrice(product.originalPrice)}</span>
+              )}
+            </div>
+            <span className="flex items-center gap-1 text-xs text-muted-foreground">
+              <Star className="size-3 fill-rose text-rose" />
+              {product.rating.toFixed(1)}
+            </span>
           </div>
         </div>
 
-        {/* Product info */}
-        <Link to="/product/$slug" params={{ slug: product.slug }} className="mt-3.5 block group/title">
-          <span className="text-[10px] uppercase text-muted-foreground tracking-widest">{product.category}</span>
-          <span className="mt-1 block text-sm font-semibold transition-colors duration-200 group-hover/title:text-primary leading-snug">
-            {product.name}
-          </span>
-        </Link>
-
-        <div className="mt-2 flex items-center justify-between gap-2">
-          <div className="flex items-baseline gap-2">
-            <span className="text-sm font-bold text-foreground">
-              {formatPrice(product.price)}
-            </span>
-            {product.originalPrice > product.price && (
-              <span className="text-xs text-muted-foreground line-through">{formatPrice(product.originalPrice)}</span>
-            )}
-          </div>
-          <span className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Star className="size-3 fill-rose text-rose" />
-            {product.rating.toFixed(1)}
-          </span>
+        {/* Mobile immediate Add to Cart button */}
+        <div className="mt-2.5 sm:hidden">
+          <Button
+            type="button"
+            size="sm"
+            disabled={product.stock < 1}
+            className="w-full h-8 rounded-xl text-xs font-semibold gap-1.5 shadow-sm active:scale-95 transition-transform"
+            onClick={handleAddToCart}
+          >
+            <ShoppingCart className="size-3.5" />
+            {product.stock < 1 ? "Sold out" : "Add to cart"}
+          </Button>
         </div>
       </article>
     </>
+  );
+}
+
+/* ═══════════════════════════════════════════════════
+   PRODUCT SKELETONS
+═══════════════════════════════════════════════════ */
+export function ProductCardSkeleton() {
+  return (
+    <div className="min-w-0 rounded-2xl border border-border bg-card p-3 animate-pulse flex flex-col justify-between">
+      <div>
+        <div className="aspect-[4/5] w-full rounded-xl bg-secondary/80 skeleton-pulse" />
+        <div className="mt-3 space-y-2">
+          <div className="h-2.5 w-14 rounded bg-secondary/70" />
+          <div className="h-4 w-4/5 rounded bg-secondary/70" />
+          <div className="flex items-center justify-between pt-1">
+            <div className="h-4 w-12 rounded bg-secondary/70" />
+            <div className="h-3 w-8 rounded bg-secondary/70" />
+          </div>
+        </div>
+      </div>
+      <div className="h-8 w-full rounded-xl bg-secondary/60 sm:hidden mt-2.5" />
+    </div>
+  );
+}
+
+export function ProductGridSkeleton({ count = 8 }: { count?: number }) {
+  return (
+    <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-6 sm:gap-y-9 lg:grid-cols-4 lg:gap-y-12">
+      {Array.from({ length: count }, (_, i) => (
+        <ProductCardSkeleton key={i} />
+      ))}
+    </div>
   );
 }
 

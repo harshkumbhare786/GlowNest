@@ -126,7 +126,7 @@ export function ProductPage({ slug }: { slug: string }) {
   }
 
   return (
-    <div className="store-container py-8 md:py-14 animate-fade-in">
+    <div className="store-container py-8 md:py-14 animate-fade-in pb-28 sm:pb-14">
       <AuthGuardModal
         open={authModal !== null}
         onClose={() => setAuthModal(null)}
@@ -148,14 +148,14 @@ export function ProductPage({ slug }: { slug: string }) {
       <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
         {/* ── Left Column: Interactive Image Gallery with Zoom ── */}
         <div className="flex flex-col-reverse gap-4 sm:flex-row">
-          {/* Thumbnails */}
-          <div className="flex gap-3 sm:flex-col sm:w-20 shrink-0">
+          {/* Thumbnails (horizontal scroll on mobile, vertical stack on desktop) */}
+          <div className="flex gap-2.5 overflow-x-auto pb-2 scrollbar-hide sm:flex-col sm:w-20 sm:pb-0 shrink-0">
             {galleryImages.map((img, index) => (
               <button
                 key={index}
                 type="button"
                 onClick={() => setActiveImageIndex(index)}
-                className={`relative aspect-square w-16 overflow-hidden rounded-xl border-2 transition-all duration-200 sm:w-20 ${
+                className={`relative aspect-square w-16 shrink-0 overflow-hidden rounded-xl border-2 transition-all duration-200 sm:w-20 ${
                   activeImageIndex === index
                     ? "border-primary shadow-md scale-105"
                     : "border-border hover:border-primary/50 opacity-70 hover:opacity-100"
@@ -556,6 +556,50 @@ export function ProductPage({ slug }: { slug: string }) {
           <ProductGrid products={relatedProducts} />
         </section>
       )}
+
+      {/* ── Mobile Fixed Bottom Purchase Bar ── */}
+      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-background/95 backdrop-blur-md p-3 shadow-2xl sm:hidden">
+        <div className="flex items-center gap-3">
+          <div className="size-11 shrink-0 overflow-hidden rounded-xl bg-secondary">
+            {product.images[0] && (
+              <img
+                src={product.images[0]}
+                alt={product.name}
+                className="size-full object-cover"
+              />
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-semibold leading-tight text-foreground">{product.name}</p>
+            <div className="flex items-baseline gap-1.5 mt-0.5">
+              <span className="text-sm font-bold text-foreground">{formatPrice(product.price)}</span>
+              {product.originalPrice > product.price && (
+                <span className="text-[10px] text-muted-foreground line-through">{formatPrice(product.originalPrice)}</span>
+              )}
+            </div>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            disabled={product.stock < 1}
+            onClick={handleAddToCart}
+            className="gap-1.5 rounded-xl px-3.5 text-xs font-semibold shadow-md active:scale-95"
+          >
+            <ShoppingCart className="size-3.5" />
+            {product.stock < 1 ? "Sold out" : "Add"}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={handleWishlist}
+            className="size-9 shrink-0 rounded-xl"
+            aria-label={isSaved ? "Remove from wishlist" : "Add to wishlist"}
+          >
+            <Heart className={`size-4 ${isSaved ? "fill-rose text-rose" : ""}`} />
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }
