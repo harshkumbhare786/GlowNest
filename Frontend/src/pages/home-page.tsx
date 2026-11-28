@@ -3,6 +3,7 @@ import { ArrowRight, Droplets, Leaf, ShieldCheck, Sparkles, Star, Truck } from "
 import { Button } from "@/components/ui/button";
 import { useShop } from "@/components/shop-provider";
 import { ProductGrid, SectionHeading } from "@/components/store-ui";
+import { useEffect, useState } from "react";
 
 const categoryNotes: Record<string, string> = {
   Cleansers: "A fresh start",
@@ -22,7 +23,17 @@ export function HomePage() {
     product: products.find((p) => p.category === cat),
   }));
 
-  function goToCategory(category: string) {
+  const heroImages = ["/Hero1.png", "/Hero2.png"];
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % heroImages.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, []);
+
+
     selectCategory(category);
     void navigate({ to: "/shop" });
   }
@@ -34,15 +45,27 @@ export function HomePage() {
 
         {/* Full-width banner image */}
         <div className="relative h-[520px] w-full overflow-hidden sm:h-[600px] lg:h-[680px]">
-          <img
-            src="/Hero1.png"
-            alt="GlowNest — skincare collection"
-            className="size-full object-cover object-center"
-          />
-          {/* Gradient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/10 via-transparent to-transparent" />
+          {heroImages.map((src, i) => (
+            <img
+              key={src}
+              src={src}
+              alt={`GlowNest hero ${i + 1}`}
+              className={`absolute inset-0 size-full object-cover object-center transition-opacity duration-1000 ${i === currentSlide ? "opacity-100" : "opacity-0"}`}
+            />
+          ))}
 
-
+          {/* Dot indicators */}
+          <div className="absolute bottom-6 left-1/2 flex -translate-x-1/2 gap-2">
+            {heroImages.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setCurrentSlide(i)}
+                className={`h-2 rounded-full transition-all duration-300 ${i === currentSlide ? "w-6 bg-white" : "w-2 bg-white/50"}`}
+                aria-label={`Go to slide ${i + 1}`}
+              />
+            ))}
+          </div>
         </div>
 
         {/* Bottom wave divider */}
