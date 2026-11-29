@@ -95,7 +95,7 @@ export function CheckoutPage() {
     return null;
   }
 
-  function finaliseOrder(razorpayPaymentId?: string) {
+  async function finaliseOrder(razorpayPaymentId?: string) {
     const savedOrder = addOrder({
       customer: { name: name.trim(), email: email.trim(), phone: phone.trim() },
       address: { ...address },
@@ -114,12 +114,55 @@ export function CheckoutPage() {
       paymentMethod: razorpayPaymentId ? "Online payment" : "Cash on delivery",
     });
 
+    // Send order to backend for invoice generation and email
+    if (razorpayPaymentId) {
+      try {
+        const API_BASE = (import.meta.env["VITE_API_URL"] || "http://localhost:5000").replace(/\/$/, "");
+        const token = localStorage.getItem("glownest.token");
+        
+        const response = await fetch(`${API_BASE}/api/orders/create`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({
+            orderId: savedOrder.id,
+            customer: { name: name.trim(), email: email.trim(), phone: phone.trim() },
+            address: { ...address },
+            items: lines.map(({ product, quantity }) => ({
+              productId: product.id,
+              name: product.name,
+              price: product.price,
+              quantity,
+            })),
+            subtotal: totals.subtotal,
+            discount: totals.discount,
+            shipping: totals.shipping,
+            total: totals.total,
+            paymentMethod: "Online payment",
+            createdAt: savedOrder.createdAt,
+          }),
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          console.log("Invoice generated and email sent:", data);
+          // Store invoice URL for download
+          localStorage.setItem(`invoice_${savedOrder.id}`, data.invoiceUrl);
+        }
+      } catch (error) {
+        console.error("Failed to generate invoice:", error);
+        // Don't block order completion if invoice generation fails
+      }
+    }
+
     if (saveForLater && currentUser) saveAddress(address);
     clearCart();
     clearAppliedCoupon();
 
     toast.success("Order placed!", {
-      description: `Order ${savedOrder.id} is confirmed. ${razorpayPaymentId ? "Payment received ✓" : "Pay on delivery."}`,
+      description: `Order ${savedOrder.id} is confirmed. ${razorpayPaymentId ? "Payment received ✓ Check your email for invoice." : "Pay on delivery."}`,
       duration: 6000,
     });
 
