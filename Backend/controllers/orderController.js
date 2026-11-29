@@ -3,8 +3,8 @@ const { sendOrderConfirmationEmail } = require("../utils/emailService");
 
 /**
  * POST /api/orders/create
- * Generates invoice PDF in memory, emails it to the customer,
- * and returns the PDF as base64 so the frontend can offer a download.
+ * 1. Generates PDF immediately and returns base64 to frontend (fast response)
+ * 2. Sends confirmation email in the background (non-blocking)
  */
 exports.createOrder = async (req, res) => {
   try {
@@ -14,30 +14,38 @@ exports.createOrder = async (req, res) => {
       return res.status(400).json({ message: "Missing required order fields." });
     }
 
-    // Generate PDF in memory (no disk writes — works on Render)
+    // Generate PDF in memory
     const pdfBuffer = await generateInvoiceBuffer(orderData);
 
-    // Email with PDF attached
-    try {
-      await sendOrderConfirmationEmail({
-        to: orderData.customer.email,
-        customerName: orderData.customer.name,
-        orderId: orderData.orderId,
-        total: orderData.total,
-        pdfBuffer,
-      });
-    } catch (emailError) {
-      console.error("Email send failed:", emailError.message);
-      // Don't fail the whole request — still return the PDF
-    }
-
-    // Return PDF as base64 so frontend can trigger browser download
-    return res.json({
+    // Respond immediately with the PDF — don't wait for email
+    res.json({
       success: true,
       orderId: orderData.orderId,
       pdfBase64: pdfBuffer.toString("base64"),
-      message: "Invoice generated and confirmation email sent.",
+      message: "Invoice generated. Confirmation email is being sent.",
     });
+
+    // Send email in the background (after response is already sent)
+    sendOrderConfirmationEmail({
+      to: orderData.customer.email,
+      customerName: orderData.customer.name,
+      orderId: orderData.orderId,
+      total: orderData.total,
+      pdfBuffer,
+    })
+      .then(() => {
+        console.log(`✅ Email sent to ${orderData.customer.email} for order ${orderData.orderId}`);
+      })
+      .catch((err) => {
+        console.error(`❌ Email failed for ${orderData.orderId}:`, err.message);
+        console.error("SMTP config:", {
+          host: process.env.SMTP_HOST,
+          port: process.env.SMTP_PORT,
+          user: process.env.SMTP_USER,
+          hasPass: !!process.env.SMTP_PASS,
+        });
+      });
+
   } catch (error) {
     console.error("Order creation error:", error);
     return res.status(500).json({ message: error.message || "Failed to create order." });

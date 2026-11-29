@@ -10,6 +10,7 @@ function createTransporter() {
     port: Number.parseInt(SMTP_PORT || "587", 10),
     secure: false,
     auth: { user: SMTP_USER, pass: SMTP_PASS },
+    tls: { rejectUnauthorized: false },
   });
 }
 
