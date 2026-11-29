@@ -244,7 +244,7 @@ export function HomePage() {
         onPointerUp={onPointerUp}
       >
         {/* Full-width slider with crossfade */}
-        <div className="relative h-[560px] w-full overflow-hidden sm:h-[640px] lg:h-[85vh] lg:max-h-[900px]">
+        <div className="relative h-[100svh] min-h-[500px] max-h-[700px] w-full overflow-hidden sm:h-[640px] lg:h-[85vh] lg:max-h-[900px]">
           {/* Background images — crossfade stack */}
           {heroSlides.map((s, i) => (
             <div
@@ -255,7 +255,7 @@ export function HomePage() {
               <img
                 src={s.image}
                 alt={`GlowNest hero ${i + 1}`}
-                className={`h-full w-full object-cover object-center ${
+                className={`h-full w-full object-cover object-top sm:object-center ${
                   i === currentSlide ? "animate-kenburns" : ""
                 }`}
                 onError={(e) => {
@@ -266,15 +266,14 @@ export function HomePage() {
             </div>
           ))}
 
-          {/* Dark gradient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/25 to-black/10 pointer-events-none" />
+          {/* Dark gradient overlay — stronger at bottom for mobile text readability */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-black/10 pointer-events-none" />
 
           {/* Centered text content — staggered animation */}
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="text-center text-white px-6 max-w-3xl mx-auto">
-              {/* Headline with word-by-word animation */}
+          <div className="absolute inset-0 flex items-end sm:items-center justify-center pb-20 sm:pb-0">
+            <div className="text-center text-white px-5 max-w-2xl mx-auto w-full">
               <h1
-                className="font-display text-3xl font-semibold leading-[1.1] sm:text-5xl lg:text-7xl transition-all duration-[600ms] ease-out"
+                className="font-display text-[1.75rem] font-semibold leading-[1.15] sm:text-5xl lg:text-7xl transition-all duration-[600ms] ease-out"
                 style={{
                   opacity: textVisible ? 1 : 0,
                   transform: textVisible ? "translateY(0)" : "translateY(24px)",
@@ -283,9 +282,8 @@ export function HomePage() {
                 {slide.headline}
               </h1>
 
-              {/* Description fades up */}
               <p
-                className="mx-auto mt-4 sm:mt-5 max-w-lg text-xs leading-6 text-white/85 sm:text-base sm:leading-7 transition-all duration-[600ms] ease-out delay-[150ms]"
+                className="mx-auto mt-3 sm:mt-5 max-w-sm text-xs leading-6 text-white/85 sm:text-base sm:leading-7 sm:max-w-lg transition-all duration-[600ms] ease-out delay-[150ms]"
                 style={{
                   opacity: textVisible ? 1 : 0,
                   transform: textVisible ? "translateY(0)" : "translateY(16px)",
@@ -294,9 +292,8 @@ export function HomePage() {
                 {slide.description}
               </p>
 
-              {/* CTA button animates in */}
               <div
-                className="mt-6 sm:mt-8 transition-all duration-[600ms] ease-out delay-[300ms]"
+                className="mt-5 sm:mt-8 transition-all duration-[600ms] ease-out delay-[300ms]"
                 style={{
                   opacity: textVisible ? 1 : 0,
                   transform: textVisible ? "translateY(0)" : "translateY(12px)",
@@ -305,7 +302,7 @@ export function HomePage() {
                 <Button
                   asChild
                   size="lg"
-                  className="bg-white text-[var(--warm-charcoal)] font-semibold shadow-2xl hover:bg-white/90 hover:-translate-y-0.5 transition-all duration-200 rounded-full px-7 sm:px-8 text-xs sm:text-sm h-11 sm:h-12"
+                  className="bg-white text-[var(--warm-charcoal)] font-semibold shadow-2xl hover:bg-white/90 hover:-translate-y-0.5 transition-all duration-200 rounded-full px-6 sm:px-8 text-xs sm:text-sm h-10 sm:h-12"
                 >
                   <Link to={slide.ctaLink}>
                     {slide.cta} <ArrowRight className="size-4 ml-1" />
@@ -334,7 +331,7 @@ export function HomePage() {
           </button>
 
           {/* Dot indicators + progress */}
-          <div className="absolute bottom-10 left-1/2 flex -translate-x-1/2 gap-2.5 z-10">
+          <div className="absolute bottom-6 sm:bottom-10 left-1/2 flex -translate-x-1/2 gap-2.5 z-10">
             {heroSlides.map((_, i) => (
               <button
                 key={i}
