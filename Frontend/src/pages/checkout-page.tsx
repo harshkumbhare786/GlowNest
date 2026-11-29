@@ -42,6 +42,16 @@ export function CheckoutPage() {
   const [paymentError, setPaymentError] = useState("");
   const [processing, setProcessing] = useState(false);
 
+  /* Redirect to login if not authenticated */
+  useEffect(() => {
+    if (hydrated && !currentUser) {
+      toast.error("Please login to checkout", {
+        description: "You need to be logged in to place an order.",
+      });
+      void navigate({ to: "/auth" });
+    }
+  }, [hydrated, currentUser, navigate]);
+
   /* Prefill from logged-in user */
   useEffect(() => {
     if (!currentUser) return;
