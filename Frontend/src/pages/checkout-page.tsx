@@ -96,6 +96,9 @@ export function CheckoutPage() {
   }
 
   async function finaliseOrder(razorpayPaymentId?: string) {
+    console.log("=== finaliseOrder called ===");
+    console.log("Payment ID:", razorpayPaymentId);
+    
     const savedOrder = addOrder({
       customer: { name: name.trim(), email: email.trim(), phone: phone.trim() },
       address: { ...address },
@@ -114,11 +117,15 @@ export function CheckoutPage() {
       paymentMethod: razorpayPaymentId ? "Online payment" : "Cash on delivery",
     });
 
+    console.log("Order created locally:", savedOrder.id);
+
     // Send order to backend for invoice generation and email
     if (razorpayPaymentId) {
       try {
         const API_BASE = (import.meta.env["VITE_API_URL"] || "http://localhost:5000").replace(/\/$/, "");
         const token = localStorage.getItem("glownest.token");
+        
+        console.log("Sending order to backend:", `${API_BASE}/api/orders/create`);
         
         const response = await fetch(`${API_BASE}/api/orders/create`, {
           method: "POST",
@@ -145,14 +152,26 @@ export function CheckoutPage() {
           }),
         });
 
+        console.log("Backend response status:", response.status);
+        
         if (response.ok) {
           const data = await response.json();
-          console.log("Invoice generated and email sent:", data);
+          console.log("Invoice generated successfully:", data);
           // Store invoice URL for download
           localStorage.setItem(`invoice_${savedOrder.id}`, data.invoiceUrl);
+          toast.success("Invoice sent!", { description: "Check your email for the invoice." });
+        } else {
+          const errorData = await response.json().catch(() => ({}));
+          console.error("Backend error:", errorData);
+          toast.error("Invoice generation failed", { 
+            description: errorData.message || "Could not generate invoice." 
+          });
         }
       } catch (error) {
         console.error("Failed to generate invoice:", error);
+        toast.error("Invoice generation failed", { 
+          description: error instanceof Error ? error.message : "Network error" 
+        });
         // Don't block order completion if invoice generation fails
       }
     }
@@ -162,10 +181,11 @@ export function CheckoutPage() {
     clearAppliedCoupon();
 
     toast.success("Order placed!", {
-      description: `Order ${savedOrder.id} is confirmed. ${razorpayPaymentId ? "Payment received ✓ Check your email for invoice." : "Pay on delivery."}`,
+      description: `Order ${savedOrder.id} is confirmed. ${razorpayPaymentId ? "Payment received ✓" : "Pay on delivery."}`,
       duration: 6000,
     });
 
+    console.log("Navigating to order confirmation...");
     void navigate({ to: "/order-confirmation" });
   }
 
