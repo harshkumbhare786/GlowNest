@@ -11,7 +11,7 @@ export function calculateCartTotals(lines: CartLineForTotals[], couponPercent = 
   const subtotal = lines.reduce((sum, line) => sum + line.price * Math.max(0, line.quantity), 0);
   const normalizedPercent = Math.min(100, Math.max(0, couponPercent));
   const discount = Math.round((subtotal * normalizedPercent) / 100);
-  const shipping = subtotal === 0 || subtotal >= 1499 ? 0 : 99;
+  const shipping = 0; // Free delivery on all orders
 
   return { subtotal, discount, shipping, total: Math.max(0, subtotal - discount + shipping) };
 }
