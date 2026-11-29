@@ -1,122 +1,80 @@
 const nodemailer = require("nodemailer");
 
-/**
- * Creates a transporter for sending emails
- */
 function createTransporter() {
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
-
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) {
     throw new Error("SMTP credentials are not configured in environment variables");
   }
-
   return nodemailer.createTransport({
     host: SMTP_HOST,
     port: Number.parseInt(SMTP_PORT || "587", 10),
-    secure: false, // true for 465, false for other ports
-    auth: {
-      user: SMTP_USER,
-      pass: SMTP_PASS,
-    },
+    secure: false,
+    auth: { user: SMTP_USER, pass: SMTP_PASS },
   });
 }
 
 /**
- * Sends order confirmation email with invoice PDF
- * @param {Object} options - Email options
- * @param {string} options.to - Customer email
- * @param {string} options.customerName - Customer name
- * @param {string} options.orderId - Order ID
- * @param {number} options.total - Order total
- * @param {string} options.invoicePath - Path to invoice PDF
- * @returns {Promise<void>}
+ * Sends order confirmation email with invoice PDF buffer attached
  */
-async function sendOrderConfirmationEmail({ to, customerName, orderId, total, invoicePath }) {
-  try {
-    const transporter = createTransporter();
-    const fromEmail = process.env.SMTP_FROM || `GlowNest <${process.env.SMTP_USER}>`;
+async function sendOrderConfirmationEmail({ to, customerName, orderId, total, pdfBuffer }) {
+  const transporter = createTransporter();
+  const fromEmail = process.env.SMTP_FROM || `GlowNest <${process.env.SMTP_USER}>`;
 
-    const mailOptions = {
-      from: fromEmail,
-      to,
-      subject: `Order Confirmation - ${orderId} | GlowNest`,
-      html: `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <style>
-            body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
-            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-            .header { background: linear-gradient(135deg, #254C3A 0%, #1a3729 100%); color: white; padding: 30px; text-align: center; border-radius: 8px 8px 0 0; }
-            .header h1 { margin: 0; font-size: 28px; }
-            .content { background: #ffffff; padding: 30px; border: 1px solid #e0e0e0; }
-            .order-details { background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0; }
-            .order-details h2 { margin-top: 0; color: #254C3A; }
-            .detail-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e0e0e0; }
-            .detail-row:last-child { border-bottom: none; }
-            .total { font-size: 20px; font-weight: bold; color: #254C3A; }
-            .button { display: inline-block; background: #254C3A; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; margin: 20px 0; }
-            .footer { text-align: center; padding: 20px; color: #666; font-size: 12px; }
-          </style>
-        </head>
-        <body>
-          <div class="container">
-            <div class="header">
-              <h1>✨ GlowNest</h1>
-              <p>Thank you for your order!</p>
-            </div>
-            <div class="content">
-              <p>Dear ${customerName},</p>
-              <p>Your order has been successfully placed and payment received. We're excited to get your products ready!</p>
-              
-              <div class="order-details">
-                <h2>Order Details</h2>
-                <div class="detail-row">
-                  <span>Order ID:</span>
-                  <span><strong>${orderId}</strong></span>
-                </div>
-                <div class="detail-row">
-                  <span>Total Amount:</span>
-                  <span class="total">₹${total.toFixed(0)}</span>
-                </div>
-              </div>
+  await transporter.sendMail({
+    from: fromEmail,
+    to,
+    subject: `Order Confirmed ✓ ${orderId} | GlowNest`,
+    html: `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  body{font-family:Arial,sans-serif;background:#f5f5f0;margin:0;padding:0}
+  .wrap{max-width:600px;margin:40px auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+  .header{background:#254C3A;color:#fff;padding:36px 40px;text-align:center}
+  .header h1{margin:0;font-size:28px;letter-spacing:2px}
+  .header p{margin:8px 0 0;opacity:.8;font-size:14px}
+  .body{padding:36px 40px}
+  .check{display:inline-block;background:#e8f5e9;color:#254C3A;border-radius:50%;width:56px;height:56px;line-height:56px;font-size:28px;text-align:center;margin-bottom:16px}
+  h2{color:#254C3A;margin:0 0 8px}
+  p{color:#555;line-height:1.6;margin:0 0 16px}
+  .box{background:#f8f9f5;border:1px solid #e0e8e4;border-radius:8px;padding:20px 24px;margin:20px 0}
+  .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee;font-size:14px;color:#444}
+  .row:last-child{border-bottom:none;font-weight:bold;color:#254C3A;font-size:16px;padding-top:12px}
+  .footer{text-align:center;padding:24px;color:#999;font-size:12px;border-top:1px solid #eee}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1>✨ GLOWNEST</h1>
+    <p>Premium Skincare & Beauty</p>
+  </div>
+  <div class="body">
+    <div class="check">✓</div>
+    <h2>Order Confirmed!</h2>
+    <p>Hi ${customerName}, your payment was successful and your order is confirmed. Your invoice is attached to this email.</p>
+    <div class="box">
+      <div class="row"><span>Order ID</span><span>${orderId}</span></div>
+      <div class="row"><span>Total Paid</span><span>₹${total.toFixed(0)}</span></div>
+    </div>
+    <p>We'll notify you once your order is shipped. If you have any questions, reply to this email.</p>
+    <p style="margin-top:24px">Thank you for choosing GlowNest! 🌿</p>
+  </div>
+  <div class="footer">© ${new Date().getFullYear()} GlowNest. All rights reserved.</div>
+</div>
+</body>
+</html>`,
+    attachments: [
+      {
+        filename: `Invoice-${orderId}.pdf`,
+        content: pdfBuffer,
+        contentType: "application/pdf",
+      },
+    ],
+  });
 
-              <p>Your invoice is attached to this email. Please keep it for your records.</p>
-              
-              <p>We'll send you another email once your order is shipped with tracking details.</p>
-              
-              <p style="margin-top: 30px;">If you have any questions, feel free to reach out to us.</p>
-              
-              <p>Thank you for choosing GlowNest!</p>
-              
-              <p style="margin-top: 30px;">
-                Best regards,<br>
-                <strong>The GlowNest Team</strong>
-              </p>
-            </div>
-            <div class="footer">
-              <p>© ${new Date().getFullYear()} GlowNest. All rights reserved.</p>
-              <p>Premium Skincare & Beauty Products</p>
-            </div>
-          </div>
-        </body>
-        </html>
-      `,
-      attachments: [
-        {
-          filename: `Invoice-${orderId}.pdf`,
-          path: invoicePath,
-        },
-      ],
-    };
-
-    const info = await transporter.sendMail(mailOptions);
-    console.log(`Order confirmation email sent to ${to}: ${info.messageId}`);
-    return info;
-  } catch (error) {
-    console.error("Error sending order confirmation email:", error);
-    throw error;
-  }
+  console.log(`Confirmation email sent to ${to}`);
 }
 
 module.exports = { sendOrderConfirmationEmail };

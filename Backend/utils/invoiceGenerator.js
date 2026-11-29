@@ -1,179 +1,177 @@
 const PDFDocument = require("pdfkit");
-const fs = require("node:fs");
-const path = require("node:path");
 
 /**
- * Generates an invoice PDF for an order
+ * Generates an invoice PDF in memory and returns it as a Buffer
  * @param {Object} order - Order details
- * @param {string} outputPath - Where to save the PDF
- * @returns {Promise<string>} - Path to generated PDF
+ * @returns {Promise<Buffer>} - PDF buffer
  */
-function generateInvoicePDF(order, outputPath) {
+function generateInvoiceBuffer(order) {
   return new Promise((resolve, reject) => {
     try {
       const doc = new PDFDocument({ margin: 50, size: "A4" });
-      const writeStream = fs.createWriteStream(outputPath);
+      const chunks = [];
 
-      doc.pipe(writeStream);
+      doc.on("data", (chunk) => chunks.push(chunk));
+      doc.on("end", () => resolve(Buffer.concat(chunks)));
+      doc.on("error", reject);
 
-      // Header - Company Info
+      // ── Header ──
       doc
-        .fontSize(24)
+        .fontSize(26)
         .font("Helvetica-Bold")
-        .text("GLOWNEST", 50, 50)
+        .fillColor("#254C3A")
+        .text("GLOWNEST", 50, 50);
+
+      doc
         .fontSize(10)
         .font("Helvetica")
-        .text("Premium Skincare & Beauty", 50, 80)
-        .text("Email: kumbhareharsh786@gmail.com", 50, 95)
-        .text("Website: glownest.com", 50, 110);
+        .fillColor("#666666")
+        .text("Premium Skincare & Beauty", 50, 82)
+        .text("kumbhareharsh786@gmail.com", 50, 96);
 
-      // Invoice Title
+      // Invoice label (top right)
       doc
-        .fontSize(20)
+        .fontSize(22)
         .font("Helvetica-Bold")
+        .fillColor("#254C3A")
         .text("INVOICE", 400, 50, { align: "right" });
 
-      // Order Details Box
       doc
         .fontSize(10)
         .font("Helvetica")
-        .text(`Order ID: ${order.orderId}`, 400, 80, { align: "right" })
-        .text(`Date: ${new Date(order.createdAt).toLocaleDateString("en-IN")}`, 400, 95, { align: "right" })
+        .fillColor("#333333")
+        .text(`Order ID: ${order.orderId}`, 400, 82, { align: "right" })
+        .text(`Date: ${new Date(order.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}`, 400, 96, { align: "right" })
         .text(`Payment: ${order.paymentMethod}`, 400, 110, { align: "right" });
 
-      // Horizontal line
+      // Divider
       doc
-        .moveTo(50, 140)
-        .lineTo(545, 140)
+        .moveTo(50, 130)
+        .lineTo(545, 130)
+        .strokeColor("#254C3A")
+        .lineWidth(1.5)
         .stroke();
 
-      // Customer Details
+      // ── Bill To / Ship To ──
       doc
-        .fontSize(12)
+        .fontSize(11)
         .font("Helvetica-Bold")
-        .text("Bill To:", 50, 160);
+        .fillColor("#254C3A")
+        .text("BILL TO", 50, 150)
+        .text("SHIP TO", 320, 150);
 
       doc
         .fontSize(10)
         .font("Helvetica")
-        .text(order.customer.name, 50, 180)
-        .text(order.customer.email, 50, 195)
-        .text(order.customer.phone, 50, 210);
+        .fillColor("#333333")
+        .text(order.customer.name, 50, 168)
+        .text(order.customer.email, 50, 182)
+        .text(order.customer.phone, 50, 196)
+        .text(`${order.address.house}, ${order.address.street}`, 320, 168)
+        .text(`${order.address.city}, ${order.address.state}`, 320, 182)
+        .text(`PIN: ${order.address.pin}`, 320, 196);
 
-      // Shipping Address
+      // ── Items Table ──
+      const tableTop = 240;
+
+      // Table header background
       doc
-        .fontSize(12)
-        .font("Helvetica-Bold")
-        .text("Ship To:", 320, 160);
+        .rect(50, tableTop, 495, 22)
+        .fillColor("#254C3A")
+        .fill();
 
-      doc
-        .fontSize(10)
-        .font("Helvetica")
-        .text(order.address.house, 320, 180)
-        .text(`${order.address.street}, ${order.address.city}`, 320, 195)
-        .text(`${order.address.state} - ${order.address.pin}`, 320, 210);
-
-      // Items Table Header
-      const tableTop = 260;
       doc
         .fontSize(10)
         .font("Helvetica-Bold")
-        .text("Item", 50, tableTop)
-        .text("Qty", 320, tableTop, { width: 50, align: "center" })
-        .text("Price", 390, tableTop, { width: 70, align: "right" })
-        .text("Amount", 475, tableTop, { width: 70, align: "right" });
+        .fillColor("#FFFFFF")
+        .text("ITEM", 60, tableTop + 6)
+        .text("QTY", 350, tableTop + 6, { width: 50, align: "center" })
+        .text("PRICE", 410, tableTop + 6, { width: 60, align: "right" })
+        .text("TOTAL", 480, tableTop + 6, { width: 60, align: "right" });
 
-      // Table line
-      doc
-        .moveTo(50, tableTop + 15)
-        .lineTo(545, tableTop + 15)
-        .stroke();
+      // Table rows
+      let y = tableTop + 30;
+      doc.font("Helvetica").fillColor("#333333").fontSize(10);
 
-      // Items
-      let yPosition = tableTop + 25;
-      doc.font("Helvetica");
-
-      order.items.forEach((item) => {
-        if (yPosition > 700) {
-          doc.addPage();
-          yPosition = 50;
+      order.items.forEach((item, i) => {
+        // Alternate row shading
+        if (i % 2 === 0) {
+          doc.rect(50, y - 4, 495, 22).fillColor("#F7F7F5").fill();
         }
 
         doc
-          .text(item.name, 50, yPosition, { width: 250 })
-          .text(item.quantity.toString(), 320, yPosition, { width: 50, align: "center" })
-          .text(`₹${item.price.toFixed(0)}`, 390, yPosition, { width: 70, align: "right" })
-          .text(`₹${(item.price * item.quantity).toFixed(0)}`, 475, yPosition, { width: 70, align: "right" });
+          .fillColor("#333333")
+          .text(item.name, 60, y, { width: 280 })
+          .text(String(item.quantity), 350, y, { width: 50, align: "center" })
+          .text(`\u20B9${item.price.toFixed(0)}`, 410, y, { width: 60, align: "right" })
+          .text(`\u20B9${(item.price * item.quantity).toFixed(0)}`, 480, y, { width: 60, align: "right" });
 
-        yPosition += 25;
+        y += 25;
       });
 
-      // Totals section
-      yPosition += 20;
+      // ── Totals ──
+      y += 10;
       doc
-        .moveTo(320, yPosition)
-        .lineTo(545, yPosition)
+        .moveTo(320, y)
+        .lineTo(545, y)
+        .strokeColor("#CCCCCC")
+        .lineWidth(1)
         .stroke();
 
-      yPosition += 15;
+      y += 12;
 
-      // Subtotal
-      doc
-        .fontSize(10)
-        .text("Subtotal:", 390, yPosition, { width: 85, align: "left" })
-        .text(`₹${order.subtotal.toFixed(0)}`, 475, yPosition, { width: 70, align: "right" });
-
-      yPosition += 20;
-
-      // Discount (if any)
-      if (order.discount > 0) {
+      function totalRow(label, value, bold = false, color = "#333333") {
         doc
-          .text("Discount:", 390, yPosition, { width: 85, align: "left" })
-          .text(`-₹${order.discount.toFixed(0)}`, 475, yPosition, { width: 70, align: "right" });
-        yPosition += 20;
+          .fontSize(10)
+          .font(bold ? "Helvetica-Bold" : "Helvetica")
+          .fillColor(color)
+          .text(label, 380, y, { width: 100, align: "left" })
+          .text(value, 480, y, { width: 60, align: "right" });
+        y += 20;
       }
 
-      // Shipping
-      doc
-        .text("Delivery:", 390, yPosition, { width: 85, align: "left" })
-        .text(order.shipping > 0 ? `₹${order.shipping.toFixed(0)}` : "FREE", 475, yPosition, { width: 70, align: "right" });
+      totalRow("Subtotal:", `\u20B9${order.subtotal.toFixed(0)}`);
 
-      yPosition += 20;
+      if (order.discount > 0) {
+        totalRow("Discount:", `-\u20B9${order.discount.toFixed(0)}`, false, "#254C3A");
+      }
 
-      // Total line
+      totalRow("Delivery:", order.shipping > 0 ? `\u20B9${order.shipping.toFixed(0)}` : "FREE");
+
       doc
-        .moveTo(320, yPosition)
-        .lineTo(545, yPosition)
+        .moveTo(320, y)
+        .lineTo(545, y)
+        .strokeColor("#254C3A")
+        .lineWidth(1.5)
         .stroke();
 
-      yPosition += 15;
+      y += 10;
+      totalRow("TOTAL:", `\u20B9${order.total.toFixed(0)}`, true, "#254C3A");
 
-      // Total
+      // ── Footer ──
       doc
-        .fontSize(12)
-        .font("Helvetica-Bold")
-        .text("Total:", 390, yPosition, { width: 85, align: "left" })
-        .text(`₹${order.total.toFixed(0)}`, 475, yPosition, { width: 70, align: "right" });
-
-      // Footer
-      doc
-        .fontSize(8)
+        .fontSize(9)
         .font("Helvetica")
+        .fillColor("#999999")
         .text(
-          "Thank you for shopping with GlowNest! For any queries, contact us at kumbhareharsh786@gmail.com",
+          "Thank you for shopping with GlowNest! For queries: kumbhareharsh786@gmail.com",
           50,
-          750,
+          760,
           { align: "center", width: 495 }
         );
 
-      doc.end();
+      doc
+        .moveTo(50, 752)
+        .lineTo(545, 752)
+        .strokeColor("#CCCCCC")
+        .lineWidth(1)
+        .stroke();
 
-      writeStream.on("finish", () => resolve(outputPath));
-      writeStream.on("error", reject);
+      doc.end();
     } catch (error) {
       reject(error);
     }
   });
 }
 
-module.exports = { generateInvoicePDF };
+module.exports = { generateInvoiceBuffer };

@@ -157,15 +157,14 @@ export function CheckoutPage() {
         if (response.ok) {
           const data = await response.json();
           console.log("Invoice generated successfully:", data);
-          // Store invoice URL for download
-          localStorage.setItem(`invoice_${savedOrder.id}`, data.invoiceUrl);
+          // Store PDF base64 for download on confirmation page
+          if (data.pdfBase64) {
+            localStorage.setItem(`invoice_pdf_${savedOrder.id}`, data.pdfBase64);
+          }
           toast.success("Invoice sent!", { description: "Check your email for the invoice." });
         } else {
           const errorData = await response.json().catch(() => ({}));
           console.error("Backend error:", errorData);
-          toast.error("Invoice generation failed", { 
-            description: errorData.message || "Could not generate invoice." 
-          });
         }
       } catch (error) {
         console.error("Failed to generate invoice:", error);

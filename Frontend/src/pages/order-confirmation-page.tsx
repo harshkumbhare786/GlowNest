@@ -9,14 +9,23 @@ export function OrderConfirmationPage() {
   const { orders, hydrated } = useShop();
   const order = orders[0];
 
-  // Check if invoice is available
-  const invoiceUrl = order ? localStorage.getItem(`invoice_${order.id}`) : null;
-  const API_BASE = (import.meta.env["VITE_API_URL"] || "http://localhost:5000").replace(/\/$/, "");
+  // Check if invoice PDF is available (stored as base64)
+  const invoicePdfBase64 = order ? localStorage.getItem(`invoice_pdf_${order.id}`) : null;
 
   function downloadInvoice() {
-    if (order && invoiceUrl) {
-      window.open(`${API_BASE}${invoiceUrl}`, "_blank");
+    if (!invoicePdfBase64 || !order) return;
+    const byteChars = atob(invoicePdfBase64);
+    const byteNums = new Array(byteChars.length);
+    for (let i = 0; i < byteChars.length; i++) {
+      byteNums[i] = byteChars.charCodeAt(i);
     }
+    const blob = new Blob([new Uint8Array(byteNums)], { type: "application/pdf" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Invoice-${order.id}.pdf`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   if (!hydrated) return <div className="store-container py-12" aria-busy="true"><div className="mx-auto h-72 max-w-2xl animate-pulse bg-muted" /></div>;
@@ -38,7 +47,7 @@ export function OrderConfirmationPage() {
         <section><h2 className="font-display text-2xl">Order summary</h2><p className="mt-2 text-sm text-muted-foreground">{order.status} · {order.paymentMethod}</p><div className="mt-3 grid gap-2 border-t border-border pt-3">{order.items.map((item) => <div key={`${item.productId}-${item.name}`} className="flex justify-between gap-3 text-sm"><span>{item.name} × {item.quantity}</span><span className="shrink-0">{formatPrice(item.price * item.quantity)}</span></div>)}</div><div className="mt-3 flex justify-between border-t border-border pt-3 text-sm font-semibold"><span>Total paid</span><span>{formatPrice(order.total)}</span></div></section>
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">
-        {invoiceUrl && order.paymentMethod === "Online payment" && (
+        {invoicePdfBase64 && order.paymentMethod === "Online payment" && (
           <Button variant="outline" onClick={downloadInvoice} className="gap-2">
             <Download className="size-4" /> Download Invoice
           </Button>
