@@ -238,13 +238,14 @@ export function HomePage() {
       ══════════════════════════════════════ */}
       <section
         className="relative isolate overflow-hidden select-none"
+        style={{ height: 'calc(100svh - 56px)', minHeight: '500px', maxHeight: '900px' }}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
       >
         {/* Full-width slider with crossfade */}
-        <div className="relative h-[100svh] min-h-[500px] max-h-[700px] w-full overflow-hidden sm:h-[640px] lg:h-[85vh] lg:max-h-[900px]">
+        <div className="relative w-full h-full overflow-hidden">
           {/* Background images — crossfade stack */}
           {heroSlides.map((s, i) => (
             <div
@@ -255,7 +256,7 @@ export function HomePage() {
               <img
                 src={s.image}
                 alt={`GlowNest hero ${i + 1}`}
-                className={`h-full w-full object-cover object-top sm:object-center ${
+                className={`absolute inset-0 h-full w-full object-cover object-center ${
                   i === currentSlide ? "animate-kenburns" : ""
                 }`}
                 onError={(e) => {
