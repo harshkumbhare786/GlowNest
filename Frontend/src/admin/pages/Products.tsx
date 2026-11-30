@@ -274,6 +274,30 @@ export function AdminProductsPage() {
                 <p className="font-semibold text-[#254C3A]">Usage Instructions</p>
                 <p className="mt-0.5">{selectedProduct.usageInstructions}</p>
               </div>
+
+              {/* Photo Showcase Gallery */}
+              {selectedProduct.images && selectedProduct.images.length > 0 && (
+                <div className="space-y-1.5 border-t border-[#F1E9DE] pt-3">
+                  <p className="font-semibold text-[#254C3A]">
+                    Product Photo Gallery ({selectedProduct.images.length} photos)
+                  </p>
+                  <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+                    {selectedProduct.images.map((img, i) => (
+                      <div
+                        key={i}
+                        className="relative size-16 shrink-0 overflow-hidden rounded-xl border border-[#E6DFD3] bg-[#FAF7F2]"
+                      >
+                        <img src={img} alt="" className="size-full object-cover" />
+                        {i === 0 && (
+                          <span className="absolute bottom-0 inset-x-0 bg-[#254C3A] text-[8px] font-semibold text-center text-white py-0.5">
+                            Cover
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>

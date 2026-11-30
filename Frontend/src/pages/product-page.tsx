@@ -4,6 +4,8 @@ import {
   ArrowLeft,
   ArrowRight,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Droplets,
   Heart,
   Leaf,
@@ -21,6 +23,7 @@ import { useShop } from "@/components/shop-provider";
 import { EmptyState, ProductGrid, QuantityStepper, SectionHeading } from "@/components/store-ui";
 import { AuthGuardModal } from "@/components/auth-guard-modal";
 import { formatPrice } from "@/lib/commerce";
+import { fallbackImage } from "@/data/products";
 
 export function ProductPage({ slug }: { slug: string }) {
   const { products, wishlist, toggleWishlist, addToCart, viewProduct, reviews, addReview: saveReview, currentUser } = useShop();
@@ -66,11 +69,9 @@ export function ProductPage({ slug }: { slug: string }) {
     );
   }
 
-  const galleryImages = [
-    product.images[0] ?? "",
-    product.images[0] ?? "",
-    product.images[0] ?? "",
-  ];
+  const cleanImages = (product.images || []).filter(Boolean);
+  const galleryImages = cleanImages.length > 0 ? cleanImages : [fallbackImage];
+  const activeImage = galleryImages[activeImageIndex] ?? galleryImages[0] ?? fallbackImage;
 
   const relatedProducts = products
     .filter((item) => item.category === product.category && item.id !== product.id)
@@ -178,7 +179,7 @@ export function ProductPage({ slug }: { slug: string }) {
             onMouseMove={handleMouseMove}
           >
             <img
-              src={galleryImages[activeImageIndex]}
+              src={activeImage}
               alt={product.name}
               className={`size-full object-cover transition-transform duration-200 ${
                 isZoomed ? "scale-150" : "scale-100"
@@ -189,6 +190,38 @@ export function ProductPage({ slug }: { slug: string }) {
                   : undefined
               }
             />
+
+            {/* Navigation arrows for multiple photos */}
+            {galleryImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveImageIndex((prev) => (prev > 0 ? prev - 1 : galleryImages.length - 1));
+                  }}
+                  aria-label="Previous photo"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 flex size-9 items-center justify-center rounded-full bg-background/85 text-foreground shadow-md backdrop-blur-xs transition-all hover:scale-110 hover:bg-background"
+                >
+                  <ChevronLeft className="size-4.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveImageIndex((prev) => (prev < galleryImages.length - 1 ? prev + 1 : 0));
+                  }}
+                  aria-label="Next photo"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 flex size-9 items-center justify-center rounded-full bg-background/85 text-foreground shadow-md backdrop-blur-xs transition-all hover:scale-110 hover:bg-background"
+                >
+                  <ChevronRight className="size-4.5" />
+                </button>
+                {/* Photo counter */}
+                <div className="absolute bottom-4 right-4 rounded-full bg-black/60 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-xs pointer-events-none">
+                  {activeImageIndex + 1} / {galleryImages.length}
+                </div>
+              </>
+            )}
 
             {/* Badges */}
             <div className="absolute left-4 top-4 flex flex-col gap-1.5 pointer-events-none">

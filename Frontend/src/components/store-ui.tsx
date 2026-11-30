@@ -566,9 +566,18 @@ export function QuickViewModal({
   const { wishlist, toggleWishlist, addToCart, currentUser } = useShop();
   const [quantity, setQuantity] = useState(1);
   const [authModal, setAuthModal] = useState<"cart" | "wishlist" | null>(null);
+  const [activeImgIndex, setActiveImgIndex] = useState(0);
+
+  useEffect(() => {
+    setActiveImgIndex(0);
+    setQuantity(1);
+  }, [product]);
 
   if (!open || !product) return null;
   const isSaved = wishlist.includes(product.id);
+  const cleanImages = (product.images || []).filter(Boolean);
+  const displayImages = cleanImages.length > 0 ? cleanImages : [product.images[0] || ""];
+  const currentImage = displayImages[activeImgIndex] ?? displayImages[0] ?? "";
 
   function handleAdd() {
     if (!product) return;
@@ -614,25 +623,47 @@ export function QuickViewModal({
           </button>
 
           <div className="grid gap-6 sm:grid-cols-2 sm:gap-8">
-            {/* Image */}
-            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-secondary">
-              <img
-                src={product.images[0]}
-                alt={product.name}
-                className="size-full object-cover"
-              />
-              <div className="absolute left-3 top-3 flex flex-col gap-1.5">
-                {product.discount > 0 && (
-                  <span className="badge-pill bg-rose text-white shadow-sm">
-                    -{product.discount}%
-                  </span>
-                )}
-                {product.bestSeller && (
-                  <span className="badge-pill bg-primary text-primary-foreground shadow-sm">
-                    Best seller
-                  </span>
-                )}
+            {/* Image Gallery */}
+            <div>
+              <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-secondary">
+                <img
+                  src={currentImage}
+                  alt={product.name}
+                  className="size-full object-cover transition-all duration-300"
+                />
+                <div className="absolute left-3 top-3 flex flex-col gap-1.5">
+                  {product.discount > 0 && (
+                    <span className="badge-pill bg-rose text-white shadow-sm">
+                      -{product.discount}%
+                    </span>
+                  )}
+                  {product.bestSeller && (
+                    <span className="badge-pill bg-primary text-primary-foreground shadow-sm">
+                      Best seller
+                    </span>
+                  )}
+                </div>
               </div>
+
+              {/* Thumbnails if multiple images exist */}
+              {displayImages.length > 1 && (
+                <div className="mt-2.5 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+                  {displayImages.map((img, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setActiveImgIndex(idx)}
+                      className={`size-12 shrink-0 overflow-hidden rounded-xl border-2 transition-all ${
+                        activeImgIndex === idx
+                          ? "border-primary scale-105 shadow-sm"
+                          : "border-border opacity-70 hover:opacity-100"
+                      }`}
+                    >
+                      <img src={img} alt="" className="size-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Content */}
@@ -734,6 +765,7 @@ export function ProductCard({ product }: { product: Product }) {
   const { wishlist, toggleWishlist, addToCart, currentUser } = useShop();
   const isSaved = wishlist.includes(product.id);
   const image = product.images[0];
+  const hoverImage = product.images[1];
   const [authModal, setAuthModal] = useState<"cart" | "wishlist" | null>(null);
   const [quickViewOpen, setQuickViewOpen] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
@@ -780,9 +812,19 @@ export function ProductCard({ product }: { product: Product }) {
                   src={image}
                   alt={product.name}
                   onLoad={() => setImageLoaded(true)}
-                  className={`size-full object-cover transition-transform duration-700 group-hover:scale-[1.07] ${
+                  className={`size-full object-cover transition-all duration-700 group-hover:scale-[1.07] ${
+                    hoverImage ? "group-hover:opacity-0" : ""
+                  } ${
                     imageLoaded ? "opacity-100" : "opacity-0"
                   }`}
+                  loading="lazy"
+                />
+              )}
+              {hoverImage && (
+                <img
+                  src={hoverImage}
+                  alt={`${product.name} alternate view`}
+                  className="absolute inset-0 size-full object-cover transition-all duration-700 opacity-0 group-hover:opacity-100 group-hover:scale-[1.07]"
                   loading="lazy"
                 />
               )}
@@ -802,6 +844,13 @@ export function ProductCard({ product }: { product: Product }) {
                 </span>
               )}
             </div>
+
+            {/* Multiple photos indicator if more than 1 photo */}
+            {product.images.length > 1 && (
+              <div className="absolute left-2.5 bottom-2.5 sm:left-3 sm:bottom-3 z-10 pointer-events-none rounded-full bg-black/60 px-2 py-0.5 text-[9px] font-medium text-white backdrop-blur-xs">
+                {product.images.length} photos
+              </div>
+            )}
 
             {/* Action buttons (top right: wishlist & quick view) */}
             <div className="absolute right-2.5 top-2.5 sm:right-3 sm:top-3 flex flex-col gap-1.5 z-10">

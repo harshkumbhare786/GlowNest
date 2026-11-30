@@ -79,7 +79,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 }
 
 async function requestFormData<T>(path: string, formData: FormData): Promise<T> {
-  const token = getAuthToken();
+  const token = getAdminToken() || getAuthToken();
   const headers: Record<string, string> = {};
   if (token) {
     headers["Authorization"] = `Bearer ${token}`;
@@ -172,6 +172,14 @@ export const authApi = {
       "/api/upload/image",
       formData,
     );
+  },
+  uploadImages(files: File[], folder = "glownest/products") {
+    const formData = new FormData();
+    files.forEach((file) => formData.append("images", file));
+    formData.append("folder", folder);
+    return requestFormData<{
+      images: Array<{ url: string; publicId: string; width: number; height: number }>;
+    }>("/api/upload/images", formData);
   },
 };
 

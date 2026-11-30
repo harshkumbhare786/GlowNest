@@ -34,4 +34,18 @@ function handleImageUpload(fieldName) {
   };
 }
 
-module.exports = { handleImageUpload };
+function handleMultipleImageUpload(fieldName, maxCount = 10) {
+  return (req, res, next) => {
+    upload.array(fieldName, maxCount)(req, res, (err) => {
+      if (err) {
+        return res.status(400).json({ message: err.message || "Invalid image upload." });
+      }
+      if (!req.files || req.files.length === 0) {
+        return res.status(400).json({ message: "Please select at least one image file to upload." });
+      }
+      next();
+    });
+  };
+}
+
+module.exports = { handleImageUpload, handleMultipleImageUpload };
