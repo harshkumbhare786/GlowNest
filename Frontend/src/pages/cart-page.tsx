@@ -18,6 +18,7 @@ export function CartPage() {
     applyCoupon,
     clearAppliedCoupon,
     hydrated,
+    shippingSettings,
   } = useShop();
   const [couponCode, setCouponCode] = useState(appliedCoupon?.code ?? "");
 
@@ -29,6 +30,7 @@ export function CartPage() {
   const totals = calculateCartTotals(
     lines.map(({ product, quantity }) => ({ price: product.price, quantity })),
     appliedCoupon?.percent ?? 0,
+    shippingSettings,
   );
 
   const totalItems = lines.reduce((sum, l) => sum + l.quantity, 0);

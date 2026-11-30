@@ -30,6 +30,7 @@ export function CheckoutPage() {
     addOrder, clearCart,
     appliedCoupon, clearAppliedCoupon,
     saveAddress, hydrated,
+    shippingSettings,
   } = useShop();
   const navigate = useNavigate();
 
@@ -76,6 +77,7 @@ export function CheckoutPage() {
   const totals = calculateCartTotals(
     lines.map(({ product, quantity }) => ({ price: product.price, quantity })),
     appliedCoupon?.percent ?? 0,
+    shippingSettings,
   );
   const stockAvailable = lines.every(({ product, quantity }) => product.stock >= quantity);
 

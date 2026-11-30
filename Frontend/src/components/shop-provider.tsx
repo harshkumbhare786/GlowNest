@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { initialProducts, type Product } from "@/data/products";
 import { authApi, getAuthToken, setAuthToken } from "@/lib/api";
-import { deductOrderedStock, slugify } from "@/lib/commerce";
+import { deductOrderedStock, slugify, type ShippingSettings, DEFAULT_SHIPPING_SETTINGS } from "@/lib/commerce";
 import { signInWithGooglePopup } from "@/lib/firebase";
 
 export type StoreUser = {
@@ -58,6 +58,7 @@ type StoreContextValue = {
   searchTerm: string;
   selectedCategory: string;
   hydrated: boolean;
+  shippingSettings: ShippingSettings;
   setSearchTerm: (value: string) => void;
   selectCategory: (value: string) => void;
   addToCart: (productId: string, quantity?: number) => void;
@@ -90,6 +91,7 @@ type StoreContextValue = {
   clearAppliedCoupon: () => void;
   addReview: (review: Omit<ProductReview, "date">) => void;
   viewProduct: (productId: string) => void;
+  updateShippingSettings: (settings: Partial<ShippingSettings>) => void;
 };
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -121,6 +123,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, selectCategory] = useState("");
   const [hydrated, setHydrated] = useState(false);
+  const [shippingSettings, setShippingSettings] = useState<ShippingSettings>(DEFAULT_SHIPPING_SETTINGS);
 
   useEffect(() => {
     setProducts(readStored("glownest.products", initialProducts));
@@ -134,6 +137,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     setAppliedCoupon(readStored("glownest.appliedCoupon", null));
     setCategories(readStored("glownest.categories", ["Cleansers", "Serums", "Moisturisers", "Sunscreens", "Face Masks"]));
     setRecentlyViewed(readStored("glownest.recent", []));
+    setShippingSettings(readStored("glownest.shippingSettings", DEFAULT_SHIPPING_SETTINGS));
     setHydrated(true);
 
     if (getAuthToken()) {
@@ -162,7 +166,8 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     localStorage.setItem("glownest.appliedCoupon", JSON.stringify(appliedCoupon));
     localStorage.setItem("glownest.categories", JSON.stringify(categories));
     localStorage.setItem("glownest.recent", JSON.stringify(recentlyViewed));
-  }, [hydrated, products, cart, wishlist, currentUser, users, orders, reviews, coupons, appliedCoupon, categories, recentlyViewed]);
+    localStorage.setItem("glownest.shippingSettings", JSON.stringify(shippingSettings));
+  }, [hydrated, products, cart, wishlist, currentUser, users, orders, reviews, coupons, appliedCoupon, categories, recentlyViewed, shippingSettings]);
 
   const value = useMemo<StoreContextValue>(() => ({
     products,
@@ -179,6 +184,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     searchTerm,
     selectedCategory,
     hydrated,
+    shippingSettings,
     setSearchTerm,
     selectCategory,
     addToCart: (productId, quantity = 1) => {
@@ -408,7 +414,8 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     clearAppliedCoupon: () => setAppliedCoupon(null),
     addReview: (review) => setReviews((items) => [{ ...review, date: new Date().toISOString() }, ...items]),
     viewProduct: (productId) => setRecentlyViewed((items) => [productId, ...items.filter((item) => item !== productId)].slice(0, 6)),
-  }), [products, cart, wishlist, currentUser, users, orders, reviews, coupons, appliedCoupon, categories, recentlyViewed, searchTerm, selectedCategory, hydrated]);
+    updateShippingSettings: (settings) => setShippingSettings((prev) => ({ ...prev, ...settings })),
+  }), [products, cart, wishlist, currentUser, users, orders, reviews, coupons, appliedCoupon, categories, recentlyViewed, searchTerm, selectedCategory, hydrated, shippingSettings]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

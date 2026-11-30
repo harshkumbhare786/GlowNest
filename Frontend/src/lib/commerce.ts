@@ -7,14 +7,38 @@ export type CartTotals = {
   total: number;
 };
 
-export const FREE_SHIPPING_THRESHOLD = 1499;
-export const STANDARD_SHIPPING_FEE = 99;
+export type ShippingSettings = {
+  enabled: boolean; // Whether to charge shipping at all
+  freeShippingThreshold: number; // Free shipping above this amount (0 = always free)
+  standardFee: number; // Standard shipping fee
+};
 
-export function calculateCartTotals(lines: CartLineForTotals[], couponPercent = 0): CartTotals {
+// Default shipping settings (can be overridden from localStorage)
+export const DEFAULT_SHIPPING_SETTINGS: ShippingSettings = {
+  enabled: false, // Set to false for free shipping by default
+  freeShippingThreshold: 1499,
+  standardFee: 99,
+};
+
+export function calculateCartTotals(
+  lines: CartLineForTotals[], 
+  couponPercent = 0,
+  shippingSettings: ShippingSettings = DEFAULT_SHIPPING_SETTINGS
+): CartTotals {
   const subtotal = lines.reduce((sum, line) => sum + line.price * Math.max(0, line.quantity), 0);
   const normalizedPercent = Math.min(100, Math.max(0, couponPercent));
   const discount = Math.round((subtotal * normalizedPercent) / 100);
-  const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_FEE;
+  
+  // Calculate shipping based on settings
+  let shipping = 0;
+  if (shippingSettings.enabled && subtotal > 0) {
+    // If free shipping threshold is 0, always free shipping
+    if (shippingSettings.freeShippingThreshold === 0) {
+      shipping = 0;
+    } else if (subtotal < shippingSettings.freeShippingThreshold) {
+      shipping = shippingSettings.standardFee;
+    }
+  }
 
   return { subtotal, discount, shipping, total: Math.max(0, subtotal - discount + shipping) };
 }
