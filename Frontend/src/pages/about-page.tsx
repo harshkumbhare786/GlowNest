@@ -39,7 +39,7 @@ export function AboutPage() {
               <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-white/80">
                 <Leaf className="size-3.5" />Our story
               </span>
-              <h1 className="mt-3 font-display text-5xl font-semibold leading-none sm:text-6xl lg:text-7xl text-reveal">
+              <h1 className="mt-3 font-display text-4xl font-semibold leading-none sm:text-6xl lg:text-7xl text-reveal">
                 Skincare made<br />with intention
               </h1>
               <p className="mt-5 mx-auto max-w-md text-sm leading-7 text-white/80">
@@ -67,7 +67,7 @@ export function AboutPage() {
             <span className="eyebrow">
               <Sparkles className="size-3.5" />Where GlowNest began
             </span>
-            <h2 className="mt-4 font-display text-5xl leading-none">
+            <h2 className="mt-4 font-display text-4xl sm:text-5xl leading-none">
               A quieter way to care for yourself.
             </h2>
             <div className="mt-6 space-y-4 text-sm leading-7 text-muted-foreground">
@@ -113,7 +113,7 @@ export function AboutPage() {
             <span className="eyebrow">
               <Heart className="size-3.5" />What we stand for
             </span>
-            <h2 className="mt-3 font-display text-5xl leading-none">
+            <h2 className="mt-3 font-display text-4xl sm:text-5xl leading-none">
               The principles behind every product.
             </h2>
           </div>
@@ -161,7 +161,7 @@ export function AboutPage() {
           <span className="eyebrow">
             <Sparkles className="size-3.5" />The people behind GlowNest
           </span>
-          <h2 className="mt-3 font-display text-5xl leading-none">
+          <h2 className="mt-3 font-display text-4xl sm:text-5xl leading-none">
             Built by people who care.
           </h2>
         </div>
@@ -211,7 +211,7 @@ export function AboutPage() {
             <span className="eyebrow justify-center">
               <Sparkles className="size-3.5" />Ready to start
             </span>
-            <h2 className="mt-4 font-display text-5xl leading-none">
+            <h2 className="mt-4 font-display text-4xl sm:text-5xl leading-none">
               Find your ritual.
             </h2>
             <p className="mt-5 text-sm leading-7 text-muted-foreground">

@@ -330,7 +330,7 @@ export function AccountPage() {
         </div>
 
         {/* Quick Stats Strip */}
-        <div className="mt-7 grid gap-3 border-t border-border/70 pt-6 sm:grid-cols-3">
+        <div className="mt-7 grid gap-3 border-t border-border/70 pt-6 grid-cols-1 sm:grid-cols-3">
           <div className="flex items-center gap-3 rounded-xl border border-border/70 bg-background/85 px-4 py-3">
             <span className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <PackageCheck className="size-4" />
@@ -373,7 +373,7 @@ export function AccountPage() {
 
       {/* Tabbed Profile Workspace */}
       <Tabs defaultValue="profile" className="mt-8">
-        <TabsList className="grid w-full max-w-md grid-cols-3">
+        <TabsList className="grid w-full max-w-md grid-cols-3 overflow-x-auto">
           <TabsTrigger value="profile">Profile</TabsTrigger>
           <TabsTrigger value="addresses">Addresses ({savedAddresses.length})</TabsTrigger>
           <TabsTrigger value="orders">Orders ({myOrders.length})</TabsTrigger>

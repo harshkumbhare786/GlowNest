@@ -260,7 +260,7 @@ export function CheckoutPage() {
         <h1 className="store-heading mt-3">Complete your order</h1>
       </div>
 
-      <form onSubmit={handleSubmit} className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
+      <form onSubmit={handleSubmit} className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
         {/* ── Left column ── */}
         <div className="space-y-6">
 
@@ -330,7 +330,7 @@ export function CheckoutPage() {
             <h2 className="mb-4 flex items-center gap-2 font-display text-2xl">
               <CreditCard className="size-5 text-primary" /> Payment method
             </h2>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
               {/* Razorpay */}
               <button
                 type="button"

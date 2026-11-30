@@ -271,7 +271,7 @@ export function HomePage() {
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-black/10 pointer-events-none" />
 
           {/* Centered text content — staggered animation */}
-          <div className="absolute inset-0 flex items-end sm:items-center justify-center pb-20 sm:pb-0">
+          <div className="absolute inset-0 flex items-end sm:items-center justify-center pb-24 sm:pb-0">
             <div className="text-center text-white px-5 max-w-2xl mx-auto w-full">
               <h1
                 className="font-display text-[1.75rem] font-semibold leading-[1.15] sm:text-5xl lg:text-7xl transition-all duration-[600ms] ease-out"

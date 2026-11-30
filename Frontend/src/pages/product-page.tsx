@@ -145,7 +145,7 @@ export function ProductPage({ slug }: { slug: string }) {
       </nav>
 
       {/* Product Detail Grid */}
-      <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+      <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
         {/* ── Left Column: Interactive Image Gallery with Zoom ── */}
         <div className="flex flex-col-reverse gap-4 sm:flex-row">
           {/* Thumbnails (horizontal scroll on mobile, vertical stack on desktop) */}

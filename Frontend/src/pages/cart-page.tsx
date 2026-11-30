@@ -87,14 +87,14 @@ export function CartPage() {
           {lines.map(({ product, quantity }, i) => (
             <article
               key={product.id}
-              className="grid grid-cols-[88px_1fr] gap-4 p-4 sm:grid-cols-[112px_1fr_auto] sm:items-center animate-fade-up transition-all duration-200 hover:bg-secondary/30"
+              className="grid grid-cols-[72px_1fr] gap-4 p-4 sm:grid-cols-[112px_1fr_auto] sm:items-center animate-fade-up transition-all duration-200 hover:bg-secondary/30"
               style={{ animationDelay: `${i * 60}ms` }}
             >
               {/* Product image */}
               <Link
                 to="/product/$slug"
                 params={{ slug: product.slug }}
-                className="aspect-[4/5] overflow-hidden rounded-xl bg-secondary transition-opacity duration-200 hover:opacity-90"
+                className="aspect-[4/5] overflow-hidden rounded-xl bg-secondary transition-opacity duration-200 hover:opacity-90 row-span-2 sm:row-span-1"
               >
                 <img src={product.images[0]} alt={product.name} className="size-full object-cover" />
               </Link>

@@ -131,8 +131,8 @@ function Navbar() {
       <header
         className={`sticky top-0 z-40 border-b backdrop-blur-md transition-all duration-300 ${navBg}`}
       >
-        <div className="store-container flex min-h-[72px] items-center justify-between gap-4">
-          {/* Mobile hamburger */}
+        <div className="store-container flex min-h-[72px] items-center justify-between gap-2 sm:gap-4">
+          {/* Mobile hamburger — left on mobile */}
           <Button
             className="lg:hidden shrink-0"
             variant="ghost"
@@ -143,12 +143,12 @@ function Navbar() {
             {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </Button>
 
-          {/* Logo */}
-          <Link to="/" className="flex shrink-0 flex-col leading-none group" aria-label="GlowNest home">
-            <span className="font-display text-[2.1rem] font-semibold tracking-normal transition-opacity duration-200 group-hover:opacity-75">
+          {/* Logo — centered on mobile, left on desktop */}
+          <Link to="/" className="flex shrink-0 flex-col leading-none group absolute left-1/2 -translate-x-1/2 lg:static lg:left-auto lg:translate-x-0" aria-label="GlowNest home">
+            <span className="font-display text-[1.8rem] sm:text-[2.1rem] font-semibold tracking-normal transition-opacity duration-200 group-hover:opacity-75">
               glownest
             </span>
-            <span className="mt-0.5 text-[8px] uppercase tracking-[0.2em] text-muted-foreground">
+            <span className="mt-0.5 text-[8px] uppercase tracking-[0.2em] text-muted-foreground hidden sm:block">
               skin, in season
             </span>
           </Link>
@@ -223,13 +223,13 @@ function Navbar() {
             </Link>
           </nav>
 
-          {/* Actions row */}
-          <div className="flex items-center gap-0.5 sm:gap-1">
+          {/* Actions row — always on the right */}
+          <div className="flex items-center gap-0.5 shrink-0">
             {/* Search — expands inline */}
             {searchOpen ? (
               <form
                 onSubmit={submitSearch}
-                className="flex items-center border-b border-primary search-expand w-44 xl:w-56"
+                className="flex items-center border-b border-primary search-expand w-32 sm:w-44 xl:w-56"
               >
                 <Search className="size-4 shrink-0 text-muted-foreground" />
                 <input
@@ -254,7 +254,7 @@ function Navbar() {
             {/* Wishlist */}
             <Button asChild variant="ghost" size="icon"
               aria-label={`Wishlist, ${wishlist.length} items`}
-              className="relative transition-transform duration-200 hover:scale-110">
+              className="relative transition-transform duration-200 hover:scale-110 hidden xs:inline-flex">
               <Link to="/wishlist">
                 <Heart className="size-5" />
                 {wishlist.length > 0 && (
@@ -367,7 +367,7 @@ function Navbar() {
                   key={link.label}
                   to={link.to}
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center justify-between rounded-xl px-3 py-3 text-sm font-medium transition-colors duration-200 hover:bg-secondary hover:text-primary"
+                  className="flex min-h-[44px] items-center justify-between rounded-xl px-3 py-3 text-sm font-medium transition-colors duration-200 hover:bg-secondary hover:text-primary"
                 >
                   <span>{link.label}</span>
                   {link.sub && <span className="text-xs text-muted-foreground">{link.sub}</span>}
@@ -389,7 +389,7 @@ function Navbar() {
                         setMobileOpen(false);
                         void navigate({ to: "/shop" });
                       }}
-                      className="rounded-lg bg-secondary/50 px-2.5 py-2 text-left text-xs font-medium text-foreground hover:bg-primary/10 hover:text-primary transition-colors"
+                      className="rounded-lg bg-secondary/50 px-2.5 py-2.5 min-h-[44px] text-left text-xs font-medium text-foreground hover:bg-primary/10 hover:text-primary transition-colors"
                     >
                       {cat}
                     </button>
@@ -440,7 +440,7 @@ function Footer() {
       <div className="h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
 
       <div className="bg-secondary/40">
-        <div className="store-container grid gap-10 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.5fr]">
+        <div className="store-container grid gap-10 py-16 grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.5fr]">
           {/* Brand */}
           <div className="lg:col-span-1">
             <Link to="/" className="font-display text-3xl font-semibold transition-opacity duration-200 hover:opacity-75">

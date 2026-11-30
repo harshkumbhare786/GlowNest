@@ -107,12 +107,12 @@ function ProductListCard({ product }: { product: Product }) {
   return (
     <>
       <AuthGuardModal open={authModal !== null} onClose={() => setAuthModal(null)} action={authModal ?? "cart"} />
-      <article className="group flex gap-5 rounded-2xl border border-border bg-card p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-lg animate-fade-up">
+      <article className="group flex flex-col sm:flex-row gap-4 sm:gap-5 rounded-2xl border border-border bg-card p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-lg animate-fade-up">
         {/* Image */}
         <Link
           to="/product/$slug"
           params={{ slug: product.slug }}
-          className="relative h-28 w-24 shrink-0 overflow-hidden rounded-xl bg-secondary"
+          className="relative h-40 w-full sm:h-28 sm:w-24 shrink-0 overflow-hidden rounded-xl bg-secondary"
         >
           {image && (
             <img src={image} alt={product.name} className="size-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
@@ -140,10 +140,37 @@ function ProductListCard({ product }: { product: Product }) {
               <span key={t} className="rounded-full border border-border bg-secondary/60 px-2 py-0.5 text-[10px] text-muted-foreground">{t}</span>
             ))}
           </div>
+          {/* Price + actions row on mobile */}
+          <div className="flex items-center justify-between gap-2 sm:hidden">
+            <div>
+              <p className="text-base font-bold text-foreground">{formatPrice(product.price)}</p>
+              {product.originalPrice > product.price && (
+                <p className="text-xs text-muted-foreground line-through">{formatPrice(product.originalPrice)}</p>
+              )}
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={handleWishlist}
+                aria-label={isSaved ? "Remove from wishlist" : "Add to wishlist"}
+                className="flex size-9 items-center justify-center rounded-full border border-border bg-background transition-all duration-200 hover:scale-110 hover:border-rose/40"
+              >
+                <Heart className={`size-3.5 transition-all duration-200 ${isSaved ? "fill-current text-rose" : "text-muted-foreground"}`} />
+              </button>
+              <button
+                type="button"
+                disabled={product.stock < 1}
+                onClick={handleAddToCart}
+                className="flex h-9 items-center gap-1.5 rounded-full bg-primary px-3.5 text-[11px] font-semibold text-primary-foreground transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:shadow-primary/25 disabled:opacity-40"
+              >
+                <ShoppingCart className="size-3" /> Add
+              </button>
+            </div>
+          </div>
         </div>
 
-        {/* Price + actions */}
-        <div className="flex shrink-0 flex-col items-end justify-between">
+        {/* Price + actions — desktop only */}
+        <div className="hidden sm:flex shrink-0 flex-col items-end justify-between">
           <div className="text-right">
             <p className="text-base font-bold text-foreground">{formatPrice(product.price)}</p>
             {product.originalPrice > product.price && (
@@ -494,7 +521,7 @@ export function CatalogPage() {
                   <select
                     value={sort}
                     onChange={(e) => setSort(e.target.value as SortKey)}
-                    className="h-9 appearance-none rounded-xl border border-border bg-card pl-8 pr-8 text-xs font-medium text-foreground transition-colors focus:border-primary focus:outline-none hover:border-primary/40 cursor-pointer"
+                    className="h-9 max-w-[160px] appearance-none rounded-xl border border-border bg-card pl-8 pr-8 text-xs font-medium text-foreground transition-colors focus:border-primary focus:outline-none hover:border-primary/40 cursor-pointer"
                   >
                     {Object.entries(SORT_LABELS).map(([k, v]) => (
                       <option key={k} value={k}>{v}</option>
