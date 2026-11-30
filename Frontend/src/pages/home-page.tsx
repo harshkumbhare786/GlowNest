@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useShop } from "@/components/shop-provider";
 import { ProductGrid, ProductGridSkeleton, SectionHeading } from "@/components/store-ui";
+import { BrandMarquee } from "@/components/brand-marquee";
 
 /* ─── Category notes ─── */
 const categoryNotes: Record<string, string> = {
@@ -432,6 +433,11 @@ export function HomePage() {
           ))}
         </div>
       </section>
+
+      {/* ══════════════════════════════════════
+          INFINITE BRAND LOGO MARQUEE
+      ══════════════════════════════════════ */}
+      <BrandMarquee />
 
       {/* ══════════════════════════════════════
           FEATURED PRODUCTS

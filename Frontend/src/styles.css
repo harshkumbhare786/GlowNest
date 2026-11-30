@@ -1,5 +1,5 @@
 /* Tailwind v4 entry and the shared GlowNest design system. */
-@import "tailwindcss" source(none);
+@import "tailwindcss";
 @source "../src";
 @import "tw-animate-css";
 
@@ -640,4 +640,33 @@ input:focus, textarea:focus, select:focus {
 }
 .btn-arrow-hover:hover .lucide-arrow-right {
   transform: translateX(3px);
+}
+
+/* ═══════════════════════════════════════════════════
+   INFINITE BRAND LOGO MARQUEE ANIMATION
+═══════════════════════════════════════════════════ */
+@keyframes brand-marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+.animate-brand-marquee {
+  animation: brand-marquee-scroll 45s linear infinite;
+  will-change: transform;
+}
+
+@media (max-width: 640px) {
+  .animate-brand-marquee {
+    animation-duration: 35s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-brand-marquee {
+    animation-play-state: paused;
+  }
 }
