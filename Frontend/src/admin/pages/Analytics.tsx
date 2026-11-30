@@ -167,6 +167,7 @@ export function AdminAnalyticsPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-2xl border border-[#E6DFD3] bg-white p-5">
           <h2 className="font-display text-xl font-semibold text-[#254C3A]">Monthly Revenue</h2>
+          <p className="mt-0.5 text-xs text-[#8A9A8C]">Projected figures — integrate a live analytics pipeline to replace with real data</p>
           <div className="mt-4 h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={stats.visibleMonthly}>

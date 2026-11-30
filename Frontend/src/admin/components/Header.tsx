@@ -146,7 +146,7 @@ export function Header({ title, subtitle, onOpenMobileMenu }: HeaderProps) {
                     <Settings className="size-3.5" /> Store Settings
                   </Link>
                   <div className="flex items-center gap-2 px-3 py-1.5 text-[11px] text-[#6A766C]">
-                    <ShieldCheck className="size-3.5 text-[#254C3A]" /> Demo Auth Active
+                    <ShieldCheck className="size-3.5 text-[#254C3A]" /> Secured Admin Session
                   </div>
                   <button
                     type="button"

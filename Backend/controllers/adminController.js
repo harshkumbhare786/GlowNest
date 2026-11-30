@@ -1,4 +1,5 @@
 const jwt = require("jsonwebtoken");
+const crypto = require("node:crypto");
 const User = require("../models/User");
 
 function signToken(user) {
@@ -61,12 +62,18 @@ exports.adminLogin = async (req, res) => {
       return res.status(400).json({ message: "Admin access key is required." });
     }
 
-    // 1. Verify ADMIN_ACCESS_KEY against .env
+    // 1. Verify ADMIN_ACCESS_KEY against .env — use timing-safe comparison to prevent timing attacks
     const expectedKey = process.env.ADMIN_ACCESS_KEY;
     if (!expectedKey) {
       return res.status(500).json({ message: "ADMIN_ACCESS_KEY is not configured on the server." });
     }
-    if (accessKey !== expectedKey) {
+
+    // Pad both strings to same length before comparing to prevent length-based timing leaks
+    const aKey = Buffer.from(accessKey.padEnd(128, "\0"));
+    const eKey = Buffer.from(expectedKey.padEnd(128, "\0"));
+    const keyMatch =
+      aKey.length === eKey.length && crypto.timingSafeEqual(aKey, eKey) && accessKey === expectedKey;
+    if (!keyMatch) {
       return res.status(401).json({ message: "Invalid admin access key." });
     }
 

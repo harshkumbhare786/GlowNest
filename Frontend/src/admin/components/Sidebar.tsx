@@ -2,7 +2,6 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import {
   BarChart3,
   Boxes,
-  CreditCard,
   ExternalLink,
   FolderTree,
   LayoutDashboard,
@@ -30,7 +29,6 @@ const NAV_ITEMS = [
   { label: "Categories", to: "/admin/categories", icon: FolderTree },
   { label: "Inventory", to: "/admin/inventory", icon: Boxes },
   { label: "Orders", to: "/admin/orders", icon: ShoppingCart },
-  { label: "Payments", to: "/admin/payments", icon: CreditCard },
   { label: "Customers", to: "/admin/customers", icon: Users },
   { label: "Coupons", to: "/admin/coupons", icon: TicketPercent },
   { label: "Analytics & Reports", to: "/admin/analytics", icon: BarChart3 },

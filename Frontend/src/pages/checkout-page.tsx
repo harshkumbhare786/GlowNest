@@ -48,7 +48,7 @@ export function CheckoutPage() {
       toast.error("Please login to checkout", {
         description: "You need to be logged in to place an order.",
       });
-      void navigate({ to: "/auth" });
+      void navigate({ to: "/login" });
     }
   }, [hydrated, currentUser, navigate]);
 

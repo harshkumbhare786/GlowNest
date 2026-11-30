@@ -139,7 +139,7 @@ export function AdminDashboardPage() {
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-xl font-semibold text-[#254C3A]">Revenue Analytics</h2>
-              <p className="text-xs text-[#647167]">Gross sales trajectory across selected period</p>
+              <p className="text-xs text-[#647167]">Projected revenue trends — connect a live analytics source to replace with real data</p>
             </div>
             <div className="inline-flex rounded-xl bg-[#F1E9DE] p-1">
               {(["daily", "weekly", "monthly", "yearly"] as const).map((option) => (

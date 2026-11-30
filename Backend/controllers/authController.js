@@ -87,7 +87,7 @@ exports.register = async (req, res) => {
       phone: trimmedPhone,
       password: hashedPassword,
       provider: "email",
-      role: normalizedEmail === "admin@glownest.in" ? "admin" : "customer",
+      role: "customer", // Role must be set to admin explicitly via seed/admin panel
     });
 
     const token = signToken(user);
@@ -164,7 +164,7 @@ exports.googleAuth = async (req, res) => {
         provider: "google",
         firebaseUid: fbProfile.uid,
         avatar: fbProfile.avatar,
-        role: fbProfile.email === "admin@glownest.in" ? "admin" : "customer",
+        role: "customer", // Role must be set to admin explicitly via seed/admin panel
       });
     }
 

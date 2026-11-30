@@ -7,11 +7,14 @@ export type CartTotals = {
   total: number;
 };
 
+export const FREE_SHIPPING_THRESHOLD = 1499;
+export const STANDARD_SHIPPING_FEE = 99;
+
 export function calculateCartTotals(lines: CartLineForTotals[], couponPercent = 0): CartTotals {
   const subtotal = lines.reduce((sum, line) => sum + line.price * Math.max(0, line.quantity), 0);
   const normalizedPercent = Math.min(100, Math.max(0, couponPercent));
   const discount = Math.round((subtotal * normalizedPercent) / 100);
-  const shipping = 0; // Free delivery on all orders
+  const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_FEE;
 
   return { subtotal, discount, shipping, total: Math.max(0, subtotal - discount + shipping) };
 }
