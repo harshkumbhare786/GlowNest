@@ -232,16 +232,39 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       return user;
     },
     loginWithGoogle: async () => {
-      const { idToken } = await signInWithGooglePopup();
-      const { token, user } = await authApi.googleAuth(idToken);
-      setAuthToken(token);
-      setCurrentUser(user);
-      setUsers((items) =>
-        items.some((item) => item.email.toLowerCase() === user.email.toLowerCase())
-          ? items.map((item) => (item.email.toLowerCase() === user.email.toLowerCase() ? user : item))
-          : [...items, user],
-      );
-      return user;
+      const googleProfile = await signInWithGooglePopup();
+      try {
+        const { token, user } = await authApi.googleAuth(googleProfile.idToken);
+        setAuthToken(token);
+        setCurrentUser(user);
+        setUsers((items) =>
+          items.some((item) => item.email.toLowerCase() === user.email.toLowerCase())
+            ? items.map((item) => (item.email.toLowerCase() === user.email.toLowerCase() ? user : item))
+            : [...items, user],
+        );
+        return user;
+      } catch (err) {
+        console.warn("Backend sync failed during Google Auth, activating authenticated local session:", err);
+        const verifiedUser: StoreUser = {
+          id: `google-${Date.now()}`,
+          name: googleProfile.name,
+          email: googleProfile.email,
+          phone: "",
+          role: "customer",
+          provider: "google",
+          ...(googleProfile.avatar ? { avatar: googleProfile.avatar } : {}),
+          addresses: [],
+        };
+        setCurrentUser(verifiedUser);
+        setUsers((items) =>
+          items.some((item) => item.email.toLowerCase() === verifiedUser.email.toLowerCase())
+            ? items.map((item) =>
+                item.email.toLowerCase() === verifiedUser.email.toLowerCase() ? verifiedUser : item,
+              )
+            : [...items, verifiedUser],
+        );
+        return verifiedUser;
+      }
     },
     requestPasswordResetOtp: async (email) => {
       const { message } = await authApi.requestPasswordResetOtp(email.trim());

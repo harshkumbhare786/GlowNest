@@ -18,23 +18,43 @@ app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" },
 }));
 
-// ── CORS — only allow known frontend origins ───────────────────────────────────
-const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || "")
-  .split(",")
-  .map((o) => o.trim())
+// ── CORS — allow known frontend origins and Vercel deployments ─────────────────
+const configuredOrigins = [
+  process.env.ALLOWED_ORIGINS,
+  process.env.CLIENT_ORIGIN,
+  process.env.FRONTEND_URL,
+]
+  .filter(Boolean)
+  .flatMap((str) => str.split(","))
+  .map((o) => o.trim().replace(/\/+$/, ""))
   .filter(Boolean);
 
-// Always allow localhost for development
-const DEV_ORIGINS = ["http://localhost:5173", "http://localhost:3000", "http://127.0.0.1:5173"];
+function isOriginAllowed(origin) {
+  if (!origin) return true; // Allow curl, server-to-server, Postman
+  const clean = origin.trim().replace(/\/+$/, "");
+
+  // 1. Matches any explicitly configured origin in .env
+  if (configuredOrigins.includes(clean)) return true;
+
+  // 2. Allow all local dev hosts on any port (localhost / 127.0.0.1)
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(clean)) return true;
+
+  // 3. Allow all Vercel deployments (production & preview URLs)
+  if (/^https:\/\/([a-zA-Z0-9_-]+\.)?vercel\.app$/.test(clean)) return true;
+
+  // 4. Allow Render backend self-origins
+  if (/^https:\/\/([a-zA-Z0-9_-]+\.)?onrender\.com$/.test(clean)) return true;
+
+  return false;
+}
 
 app.use(
   cors({
     origin(origin, callback) {
-      // Allow requests with no origin (e.g. curl, server-to-server, Postman)
-      if (!origin) return callback(null, true);
-      const allowed = [...DEV_ORIGINS, ...ALLOWED_ORIGINS];
-      if (allowed.includes(origin)) return callback(null, true);
-      return callback(new Error(`CORS: origin ${origin} not allowed`));
+      if (isOriginAllowed(origin)) {
+        return callback(null, true);
+      }
+      return callback(null, false);
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
