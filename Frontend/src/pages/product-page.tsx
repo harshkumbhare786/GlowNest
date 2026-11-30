@@ -146,17 +146,17 @@ export function ProductPage({ slug }: { slug: string }) {
       </nav>
 
       {/* Product Detail Grid */}
-      <div className="grid gap-6 sm:gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
+      <div className="grid gap-6 lg:grid-cols-[1fr_1fr] lg:gap-10 xl:gap-12">
         {/* ── Left Column: Interactive Image Gallery with Zoom ── */}
-        <div className="flex flex-col-reverse gap-3 sm:gap-4 sm:flex-row">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row">
           {/* Thumbnails (horizontal scroll on mobile, vertical stack on desktop) */}
-          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide sm:flex-col sm:w-16 sm:pb-0 shrink-0">
+          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide sm:flex-col sm:w-14 sm:pb-0 shrink-0">
             {galleryImages.map((img, index) => (
               <button
                 key={index}
                 type="button"
                 onClick={() => setActiveImageIndex(index)}
-                className={`relative aspect-square w-14 shrink-0 overflow-hidden rounded-lg border-2 transition-all duration-200 sm:w-16 ${
+                className={`relative aspect-square w-12 shrink-0 overflow-hidden rounded-lg border-2 transition-all duration-200 sm:w-14 ${
                   activeImageIndex === index
                     ? "border-primary shadow-md scale-105"
                     : "border-border hover:border-primary/50 opacity-70 hover:opacity-100"
@@ -173,7 +173,7 @@ export function ProductPage({ slug }: { slug: string }) {
 
           {/* Main Zoomable Image */}
           <div
-            className="group relative aspect-[4/5] flex-1 overflow-hidden rounded-2xl bg-secondary shadow-lg cursor-crosshair select-none"
+            className="group relative aspect-square sm:aspect-[3/4] overflow-hidden rounded-2xl bg-secondary shadow-lg cursor-crosshair select-none"
             onMouseEnter={() => setIsZoomed(true)}
             onMouseLeave={() => setIsZoomed(false)}
             onMouseMove={handleMouseMove}
@@ -245,70 +245,70 @@ export function ProductPage({ slug }: { slug: string }) {
         </div>
 
         {/* ── Right Column: Product Info & Actions ── */}
-        <div className="flex flex-col justify-between lg:sticky lg:top-28 lg:self-start">
+        <div className="flex flex-col lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
           <div>
-            <div className="flex items-center justify-between gap-3">
-              <span className="eyebrow">
-                <Sparkles className="size-3.5" />
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <span className="eyebrow text-[10px] sm:text-xs">
+                <Sparkles className="size-3" />
                 {product.category}
               </span>
-              <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
+              <span className={`text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full ${
                 product.stock > 0 ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"
               }`}>
                 {product.stock > 0 ? "In Stock" : "Sold Out"}
               </span>
             </div>
 
-            <h1 className="mt-2 sm:mt-3 font-display text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight text-foreground">
+            <h1 className="mt-2 font-display text-xl sm:text-2xl lg:text-3xl font-semibold leading-tight text-foreground">
               {product.name}
             </h1>
 
             {/* Rating & Reviews */}
-            <div className="mt-2.5 sm:mt-3 flex flex-wrap items-center gap-3 text-xs">
+            <div className="mt-2 flex flex-wrap items-center gap-2.5 text-[11px]">
               <div className="flex items-center gap-1.5 text-rose">
                 <div className="flex gap-0.5">
                   {Array.from({ length: 5 }, (_, i) => (
-                    <Star key={i} className={`size-3.5 ${i < Math.floor(product.rating) ? "fill-current" : ""}`} />
+                    <Star key={i} className={`size-3 ${i < Math.floor(product.rating) ? "fill-current" : ""}`} />
                   ))}
                 </div>
                 <span className="font-bold text-foreground">{product.rating.toFixed(1)}</span>
               </div>
               <span className="text-muted-foreground">·</span>
-              <span className="text-muted-foreground">{product.reviewsCount + productReviews.length} customer notes</span>
+              <span className="text-muted-foreground">{product.reviewsCount + productReviews.length} reviews</span>
             </div>
 
             {/* Price */}
-            <div className="mt-4 sm:mt-5 flex items-baseline gap-2 sm:gap-3">
-              <span className="text-2xl sm:text-3xl font-bold text-foreground">
+            <div className="mt-3 sm:mt-4 flex items-baseline gap-2">
+              <span className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground">
                 {formatPrice(product.price)}
               </span>
               {product.originalPrice > product.price && (
-                <span className="text-base sm:text-lg text-muted-foreground line-through">
+                <span className="text-sm sm:text-base text-muted-foreground line-through">
                   {formatPrice(product.originalPrice)}
                 </span>
               )}
               {product.discount > 0 && (
-                <span className="rounded-full bg-rose/10 px-2.5 py-0.5 text-xs font-bold text-rose">
+                <span className="rounded-full bg-rose/10 px-2 py-0.5 text-[10px] font-bold text-rose">
                   Save {product.discount}%
                 </span>
               )}
             </div>
 
             {/* Description */}
-            <p className="mt-3.5 sm:mt-4 text-sm leading-6 sm:leading-7 text-muted-foreground">
+            <p className="mt-3 text-[13px] sm:text-sm leading-5 sm:leading-6 text-muted-foreground">
               {product.description}
             </p>
 
             {/* Skin type compatibility */}
-            <div className="mt-4 sm:mt-5">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="mt-3 sm:mt-4">
+              <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Best suited for:
               </span>
-              <div className="mt-2 flex flex-wrap gap-1.5 sm:gap-2">
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {product.skinType.map((type) => (
                   <span
                     key={type}
-                    className="rounded-full border border-border bg-secondary/50 px-2.5 sm:px-3 py-0.5 sm:py-1 text-xs font-medium text-foreground transition-all duration-200 hover:border-primary hover:bg-primary/5"
+                    className="rounded-full border border-border bg-secondary/50 px-2.5 py-0.5 text-[11px] sm:text-xs font-medium text-foreground transition-all duration-200 hover:border-primary hover:bg-primary/5"
                   >
                     {type} skin
                   </span>
@@ -317,8 +317,8 @@ export function ProductPage({ slug }: { slug: string }) {
             </div>
 
             {/* Quantity & Cart Actions */}
-            <div className="mt-5 sm:mt-6 space-y-2.5 sm:space-y-3">
-              <div className="flex items-center gap-2 sm:gap-3">
+            <div className="mt-4 sm:mt-5 space-y-2">
+              <div className="flex items-center gap-2">
                 <QuantityStepper
                   value={quantity}
                   onChange={setQuantity}
@@ -329,7 +329,7 @@ export function ProductPage({ slug }: { slug: string }) {
                   size="lg"
                   disabled={product.stock < 1}
                   onClick={handleAddToCart}
-                  className="flex-1 gap-2 rounded-xl sm:rounded-2xl shadow-xl shadow-primary/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-2xl"
+                  className="flex-1 gap-1.5 text-sm rounded-xl shadow-lg shadow-primary/20 transition-all duration-200 hover:-translate-y-0.5"
                 >
                   <ShoppingCart className="size-4" /> Add to cart
                 </Button>
@@ -339,9 +339,9 @@ export function ProductPage({ slug }: { slug: string }) {
                   size="icon"
                   aria-label={isSaved ? "Remove from wishlist" : "Add to wishlist"}
                   onClick={handleWishlist}
-                  className="size-11 sm:size-12 rounded-xl sm:rounded-2xl border-border transition-all duration-200 hover:scale-105"
+                  className="size-10 sm:size-11 rounded-xl border-border transition-all duration-200 hover:scale-105"
                 >
-                  <Heart className={`size-4.5 sm:size-5 transition-colors ${isSaved ? "fill-rose text-rose" : ""}`} />
+                  <Heart className={`size-4 transition-colors ${isSaved ? "fill-rose text-rose" : ""}`} />
                 </Button>
               </div>
 
@@ -351,48 +351,48 @@ export function ProductPage({ slug }: { slug: string }) {
                 size="lg"
                 disabled={product.stock < 1}
                 onClick={handleBuyNow}
-                className="w-full gap-2 rounded-xl sm:rounded-2xl border-primary/30 transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary/5 hover:border-primary"
+                className="w-full gap-1.5 text-sm rounded-xl border-primary/30 transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary/5 hover:border-primary"
               >
-                Buy now with express checkout <ArrowRight className="size-4" />
+                Buy now <ArrowRight className="size-3.5" />
               </Button>
             </div>
 
             {/* Trust highlights */}
-            <div className="mt-5 sm:mt-6 grid grid-cols-2 gap-2.5 sm:gap-3 border-y border-border py-3 sm:py-4 text-xs text-muted-foreground">
-              <span className="flex items-center gap-2">
-                <Truck className="size-4 text-primary shrink-0" />
-                Complimentary delivery over ₹1,499
+            <div className="mt-4 grid grid-cols-2 gap-2 border-y border-border py-3 text-[11px] text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                <Truck className="size-3.5 text-primary shrink-0" />
+                Free delivery
               </span>
-              <span className="flex items-center gap-2">
-                <ShieldCheck className="size-4 text-primary shrink-0" />
-                Dermatologically tested formulas
+              <span className="flex items-center gap-1.5">
+                <ShieldCheck className="size-3.5 text-primary shrink-0" />
+                Tested formulas
               </span>
-              <span className="flex items-center gap-2">
-                <Leaf className="size-4 text-primary shrink-0" />
-                Clean & cruelty-free
+              <span className="flex items-center gap-1.5">
+                <Leaf className="size-3.5 text-primary shrink-0" />
+                Cruelty-free
               </span>
-              <span className="flex items-center gap-2">
-                <RotateCcw className="size-4 text-primary shrink-0" />
-                7-day easy returns
+              <span className="flex items-center gap-1.5">
+                <RotateCcw className="size-3.5 text-primary shrink-0" />
+                7-day returns
               </span>
             </div>
 
             {/* Accordion Sections: Benefits, Ingredients, Ritual */}
-            <div className="mt-4 sm:mt-5 divide-y divide-border">
+            <div className="mt-3 sm:mt-4 divide-y divide-border">
               {/* Benefits */}
-              <div className="py-2.5 sm:py-3">
+              <div className="py-2">
                 <button
                   type="button"
                   onClick={() => setOpenAccordion(openAccordion === "benefits" ? null : "benefits")}
-                  className="flex w-full items-center justify-between text-left text-sm font-semibold text-foreground transition-colors hover:text-primary"
+                  className="flex w-full items-center justify-between text-left text-[13px] font-semibold text-foreground transition-colors hover:text-primary"
                 >
-                  <span className="flex items-center gap-2">
-                    <Sparkles className="size-4 text-primary" /> Key Benefits
+                  <span className="flex items-center gap-1.5">
+                    <Sparkles className="size-3.5 text-primary" /> Key Benefits
                   </span>
-                  <ChevronDown className={`size-4 transition-transform duration-200 ${openAccordion === "benefits" ? "rotate-180" : ""}`} />
+                  <ChevronDown className={`size-3.5 transition-transform duration-200 ${openAccordion === "benefits" ? "rotate-180" : ""}`} />
                 </button>
                 {openAccordion === "benefits" && (
-                  <ul className="mt-2.5 sm:mt-3 space-y-1.5 sm:space-y-2 text-xs leading-5 sm:leading-6 text-muted-foreground animate-fade-up">
+                  <ul className="mt-2 space-y-1 text-[11px] sm:text-xs leading-5 text-muted-foreground animate-fade-up">
                     {product.benefits.map((b) => (
                       <li key={b} className="flex items-start gap-2">
                         <span className="text-primary font-bold">✓</span>
@@ -404,22 +404,22 @@ export function ProductPage({ slug }: { slug: string }) {
               </div>
 
               {/* Ingredients */}
-              <div className="py-2.5 sm:py-3">
+              <div className="py-2">
                 <button
                   type="button"
                   onClick={() => setOpenAccordion(openAccordion === "ingredients" ? null : "ingredients")}
-                  className="flex w-full items-center justify-between text-left text-sm font-semibold text-foreground transition-colors hover:text-primary"
+                  className="flex w-full items-center justify-between text-left text-[13px] font-semibold text-foreground transition-colors hover:text-primary"
                 >
-                  <span className="flex items-center gap-2">
-                    <Droplets className="size-4 text-primary" /> Ingredients
+                  <span className="flex items-center gap-1.5">
+                    <Droplets className="size-3.5 text-primary" /> Ingredients
                   </span>
-                  <ChevronDown className={`size-4 transition-transform duration-200 ${openAccordion === "ingredients" ? "rotate-180" : ""}`} />
+                  <ChevronDown className={`size-3.5 transition-transform duration-200 ${openAccordion === "ingredients" ? "rotate-180" : ""}`} />
                 </button>
                 {openAccordion === "ingredients" && (
-                  <div className="mt-2.5 sm:mt-3 text-xs leading-5 sm:leading-6 text-muted-foreground animate-fade-up">
-                    <p className="font-medium text-foreground/80 mb-1">Key active ingredients:</p>
+                  <div className="mt-2 text-[11px] sm:text-xs leading-5 text-muted-foreground animate-fade-up">
+                    <p className="font-medium text-foreground/80 mb-0.5">Key active ingredients:</p>
                     <p>{product.ingredients.join(" · ")}</p>
-                    <p className="mt-2 text-[11px] text-muted-foreground/80">
+                    <p className="mt-1.5 text-[10px] text-muted-foreground/80">
                       Formulated without parabens, sulfates, artificial fragrances, or drying alcohols.
                     </p>
                   </div>
@@ -427,19 +427,19 @@ export function ProductPage({ slug }: { slug: string }) {
               </div>
 
               {/* How to use */}
-              <div className="py-2.5 sm:py-3">
+              <div className="py-2">
                 <button
                   type="button"
                   onClick={() => setOpenAccordion(openAccordion === "usage" ? null : "usage")}
-                  className="flex w-full items-center justify-between text-left text-sm font-semibold text-foreground transition-colors hover:text-primary"
+                  className="flex w-full items-center justify-between text-left text-[13px] font-semibold text-foreground transition-colors hover:text-primary"
                 >
-                  <span className="flex items-center gap-2">
-                    <Leaf className="size-4 text-primary" /> How to Use
+                  <span className="flex items-center gap-1.5">
+                    <Leaf className="size-3.5 text-primary" /> How to Use
                   </span>
-                  <ChevronDown className={`size-4 transition-transform duration-200 ${openAccordion === "usage" ? "rotate-180" : ""}`} />
+                  <ChevronDown className={`size-3.5 transition-transform duration-200 ${openAccordion === "usage" ? "rotate-180" : ""}`} />
                 </button>
                 {openAccordion === "usage" && (
-                  <div className="mt-2.5 sm:mt-3 space-y-1.5 sm:space-y-2 text-xs leading-5 sm:leading-6 text-muted-foreground animate-fade-up">
+                  <div className="mt-2 space-y-1 text-[11px] sm:text-xs leading-5 text-muted-foreground animate-fade-up">
                     <p>1. Cleanse skin thoroughly and pat gently with a soft towel.</p>
                     <p>2. Dispense 2-3 drops or a coin-sized amount into your palms.</p>
                     <p>3. Gently press and smooth into face and neck using upward strokes.</p>
