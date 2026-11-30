@@ -30,7 +30,23 @@ exports.createOrder = async (req, res) => {
       to: orderData.customer.email,
       customerName: orderData.customer.name,
       orderId: orderData.orderId,
+      orderDate: orderData.createdAt || new Date().toISOString(),
+      paymentMethod: orderData.paymentMethod || 'Razorpay (Online)',
+      status: orderData.status || 'Confirmed',
       total: orderData.total,
+      items: orderData.items.map(item => ({
+        name: item.name,
+        quantity: item.quantity,
+        price: item.price
+      })),
+      shippingAddress: {
+        name: orderData.customer.name,
+        address: `${orderData.address.house}, ${orderData.address.street}`,
+        city: orderData.address.city,
+        state: orderData.address.state,
+        pincode: orderData.address.pincode,
+        phone: orderData.customer.phone
+      },
       pdfBuffer,
     })
       .then(() => {
