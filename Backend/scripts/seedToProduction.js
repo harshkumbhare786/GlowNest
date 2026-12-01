@@ -3,9 +3,9 @@
 
 const axios = require('axios');
 
-const API_BASE_URL = 'https://glownest-backend.onrender.com';  // Your Render backend URL
-const ADMIN_EMAIL = 'admin@glownest.com';  // Update with your admin email
-const ADMIN_PASSWORD = 'your-admin-password';  // Update with your admin password
+const API_BASE_URL = 'https://glownest-9s6r.onrender.com';  // Your Render backend URL
+const ADMIN_EMAIL = 'admin@glownest.com';  // Update with your admin email (don't commit real email)
+const ADMIN_PASSWORD = 'your-admin-password';  // Update with your admin password (don't commit real password)
 
 const productsToSeed = [
   {
