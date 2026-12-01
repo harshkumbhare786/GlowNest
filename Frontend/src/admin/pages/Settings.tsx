@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Save, Package } from "lucide-react";
 import { toast } from "sonner";
 import { useAdminData } from "@/admin/context/AdminDataContext";
@@ -9,6 +9,15 @@ export function AdminSettingsPage() {
   const { shippingSettings, updateShippingSettings } = useShop();
   const [form, setForm] = useState(settings);
   const [shippingEnabled, setShippingEnabled] = useState(shippingSettings.enabled);
+
+  useEffect(() => {
+    setShippingEnabled(shippingSettings.enabled);
+    setForm((prev) => ({
+      ...prev,
+      freeShippingThreshold: shippingSettings.freeShippingThreshold,
+      standardShippingFee: shippingSettings.standardFee,
+    }));
+  }, [shippingSettings]);
 
   function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

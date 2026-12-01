@@ -1,5 +1,6 @@
 import type { CartItem, Order, OrderStatus, StoreAddress, StoreUser } from "@/components/shop-provider";
 import type { Product } from "@/data/products";
+import type { ShippingSettings } from "@/lib/commerce";
 
 const API_BASE_URL = (import.meta.env["VITE_API_URL"] || "http://localhost:5000").replace(/\/$/, "");
 const TOKEN_STORAGE_KEY = "glownest.token";
@@ -209,6 +210,12 @@ export const productApi = {
   },
 };
 
+export const settingsApi = {
+  getShipping() {
+    return request<{ shipping: ShippingSettings }>("/api/settings/shipping");
+  },
+};
+
 export const orderApi = {
   createOrder(payload: CreateOrderPayload) {
     return request<{
@@ -356,6 +363,12 @@ export const adminApi = {
   deleteProduct(productId: string) {
     return adminRequest<{ message: string }>(`/api/products/${productId}`, {
       method: "DELETE",
+    });
+  },
+  updateShippingSettings(shipping: ShippingSettings) {
+    return adminRequest<{ success: boolean; shipping: ShippingSettings }>("/api/settings/shipping", {
+      method: "PUT",
+      body: JSON.stringify(shipping),
     });
   },
 };

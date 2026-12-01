@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { initialProducts, type Product } from "@/data/products";
-import { authApi, getAuthToken, orderApi, productApi, setAuthToken } from "@/lib/api";
+import { adminApi, authApi, getAdminToken, getAuthToken, orderApi, productApi, setAuthToken, settingsApi } from "@/lib/api";
 import { deductOrderedStock, slugify, type ShippingSettings, DEFAULT_SHIPPING_SETTINGS } from "@/lib/commerce";
 import { signInWithGooglePopup } from "@/lib/firebase";
 
@@ -199,6 +199,17 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const syncShippingSettings = useCallback(async () => {
+    try {
+      const response = await settingsApi.getShipping();
+      if (response?.shipping) {
+        setShippingSettings(response.shipping);
+      }
+    } catch {
+      // Keep local/default shipping settings if backend is waking up
+    }
+  }, []);
+
   const syncOrders = useCallback(async () => {
     if (!getAuthToken()) return;
     try {
@@ -223,6 +234,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
           authApi.getMe(),
           orderApi.getMyOrders().catch(() => null),
           syncProducts(),
+          syncShippingSettings(),
         ]);
         applyRemoteUserState(user, false);
         if (orderRes?.success && Array.isArray(orderRes.orders)) {
@@ -254,12 +266,13 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     setHydrated(true);
 
     void syncProducts();
+    void syncShippingSettings();
     if (getAuthToken()) {
       void syncFromBackend(true);
     }
-  }, [syncFromBackend, syncProducts]);
+  }, [syncFromBackend, syncProducts, syncShippingSettings]);
 
-  // Re-sync products, orders, profile, cart, and wishlist when returning to tab/app on any device
+  // Re-sync products, orders, profile, cart, wishlist, and shipping settings when returning to tab/app on any device
   useEffect(() => {
     const handleVisibilityOrFocus = () => {
       if (document.visibilityState !== "visible") return;
@@ -270,6 +283,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
         if (now - lastRemoteSyncAtRef.current >= 4000) {
           lastRemoteSyncAtRef.current = now;
           void syncProducts();
+          void syncShippingSettings();
         }
       }
     };
@@ -279,7 +293,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("focus", handleVisibilityOrFocus);
       document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
     };
-  }, [syncFromBackend, syncProducts]);
+  }, [syncFromBackend, syncProducts, syncShippingSettings]);
 
   // Persist cart & wishlist changes to MongoDB when signed in
   useEffect(() => {
@@ -565,7 +579,17 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     clearAppliedCoupon: () => setAppliedCoupon(null),
     addReview: (review) => setReviews((items) => [{ ...review, date: new Date().toISOString() }, ...items]),
     viewProduct: (productId) => setRecentlyViewed((items) => [productId, ...items.filter((item) => item !== productId)].slice(0, 6)),
-    updateShippingSettings: (settings) => setShippingSettings((prev) => ({ ...prev, ...settings })),
+    updateShippingSettings: (settings) => {
+      setShippingSettings((prev) => {
+        const next = { ...prev, ...settings };
+        if (getAdminToken()) {
+          void adminApi.updateShippingSettings(next).catch((err) => {
+            console.error("Failed to save shipping settings to MongoDB:", err);
+          });
+        }
+        return next;
+      });
+    },
     syncOrders,
   }), [products, cart, wishlist, currentUser, users, orders, reviews, coupons, appliedCoupon, categories, recentlyViewed, searchTerm, selectedCategory, hydrated, shippingSettings, applyRemoteUserState, syncOrders]);
 

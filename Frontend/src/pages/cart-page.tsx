@@ -254,7 +254,10 @@ export function CartPage() {
               <span className="text-primary">🔒</span> Secure checkout
             </span>
             <span className="flex items-center gap-2">
-              <span className="text-primary">🚚</span> Free delivery on orders over ₹1,499
+              <span className="text-primary">🚚</span>
+              {!shippingSettings.enabled || shippingSettings.freeShippingThreshold === 0
+                ? "Free delivery on all orders"
+                : `Free delivery on orders over ${formatPrice(shippingSettings.freeShippingThreshold)}`}
             </span>
             <span className="flex items-center gap-2">
               <span className="text-primary">↩️</span> Easy returns within 7 days

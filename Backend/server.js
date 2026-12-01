@@ -12,6 +12,7 @@ const paymentRoutes = require("./routes/paymentRoutes");
 const orderRoutes = require("./routes/orderRoutes");
 const productRoutes = require("./routes/productRoutes");
 const importRoutes = require("./routes/importRoutes");
+const settingsRoutes = require("./routes/settingsRoutes");
 
 const app = express();
 
@@ -129,6 +130,7 @@ app.use("/api/payment", paymentRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/import", importRoutes);
+app.use("/api/settings", settingsRoutes);
 
 // ── Global error handler — never leak stack traces in production ───────────────
 app.use((err, req, res, _next) => {
