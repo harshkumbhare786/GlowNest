@@ -145,6 +145,13 @@ export function ShopProvider({ children }: { children: ReactNode }) {
         .getMe()
         .then(({ user }) => {
           setCurrentUser(user);
+          // Fetch user's orders from backend
+          return authApi.get(`/orders/user/${user.id}`);
+        })
+        .then((response) => {
+          if (response?.data?.success && response.data.orders) {
+            setOrders(response.data.orders);
+          }
         })
         .catch(() => {
           setAuthToken(null);
@@ -223,6 +230,15 @@ export function ShopProvider({ children }: { children: ReactNode }) {
           ? items.map((item) => (item.email.toLowerCase() === user.email.toLowerCase() ? user : item))
           : [...items, user],
       );
+      // Fetch user orders from backend
+      try {
+        const response = await authApi.get(`/orders/user/${user.id}`);
+        if (response?.data?.success && response.data.orders) {
+          setOrders(response.data.orders);
+        }
+      } catch (error) {
+        console.error("Failed to fetch orders:", error);
+      }
       return user;
     },
     register: async (name, email, phone, password) => {
@@ -235,6 +251,15 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       setAuthToken(token);
       setCurrentUser(user);
       setUsers((items) => [...items.filter((item) => item.email.toLowerCase() !== user.email.toLowerCase()), user]);
+      // Fetch user orders from backend
+      try {
+        const response = await authApi.get(`/orders/user/${user.id}`);
+        if (response?.data?.success && response.data.orders) {
+          setOrders(response.data.orders);
+        }
+      } catch (error) {
+        console.error("Failed to fetch orders:", error);
+      }
       return user;
     },
     loginWithGoogle: async () => {
@@ -359,6 +384,10 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       const saved: Order = { ...order, id: `GN-${Date.now().toString().slice(-8)}`, createdAt: new Date().toISOString() };
       setOrders((items) => [saved, ...items]);
       setProducts((items) => deductOrderedStock(items, saved.items));
+      
+      // Note: Order is also saved to backend via /api/orders/create in checkout-page.tsx
+      // This local save acts as immediate feedback before backend confirmation
+      
       return saved;
     },
     updateOrderStatus: (orderId, status) => setOrders((items) => items.map((item) => item.id === orderId ? { ...item, status } : item)),
