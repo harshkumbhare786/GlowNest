@@ -106,6 +106,9 @@ export function CheckoutPage() {
     console.log("=== finaliseOrder called ===");
     console.log("Payment ID:", razorpayPaymentId);
     
+    // Reset processing state to allow navigation
+    setProcessing(false);
+    
     const savedOrder = addOrder({
       customer: { name: name.trim(), email: email.trim(), phone: phone.trim() },
       address: { ...address },
@@ -129,6 +132,7 @@ export function CheckoutPage() {
     // Persist all orders (Online payment & Cash on delivery) to backend for cross-device sync
     if (getAuthToken()) {
       try {
+        console.log("Syncing order to backend...");
         const data = await orderApi.createOrder({
           orderId: savedOrder.id,
           customer: { name: name.trim(), email: email.trim(), phone: phone.trim() },
@@ -150,20 +154,24 @@ export function CheckoutPage() {
           createdAt: savedOrder.createdAt,
         });
 
+        console.log("Order synced to backend successfully");
+        
         if (data.pdfBase64) {
           localStorage.setItem(`invoice_pdf_${savedOrder.id}`, data.pdfBase64);
+          console.log("Invoice PDF saved to localStorage");
         }
         if (razorpayPaymentId) {
           toast.success("Invoice sent!", { description: "Check your email for the invoice." });
         }
       } catch (error) {
         console.error("Failed to sync order to backend:", error);
+        // Don't block order completion if backend sync fails temporarily
+        // Order is still saved locally and will sync later
         if (razorpayPaymentId) {
-          toast.error("Invoice generation failed", {
-            description: error instanceof Error ? error.message : "Network error",
+          toast.warning("Order placed but invoice delayed", {
+            description: "Your order is confirmed. Invoice will be sent shortly.",
           });
         }
-        // Don't block order completion if backend sync fails temporarily
       }
     }
 
@@ -177,7 +185,11 @@ export function CheckoutPage() {
     });
 
     console.log("Navigating to order confirmation...");
-    void navigate({ to: "/order-confirmation" });
+    
+    // Use setTimeout to ensure navigation happens after all state updates
+    setTimeout(() => {
+      void navigate({ to: "/order-confirmation" });
+    }, 100);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -204,12 +216,17 @@ export function CheckoutPage() {
         customerPhone: phone.trim(),
         description: `GlowNest order — ${lines.length} item${lines.length > 1 ? "s" : ""}`,
         onSuccess: ({ paymentId }) => {
+          console.log("Payment successful, calling finaliseOrder...");
           finaliseOrder(paymentId);
         },
         onFailure: (error) => {
+          console.error("Payment failed:", error);
+          setProcessing(false); // Reset processing on failure
           if (error !== "Payment was cancelled.") {
             setPaymentError(error);
             toast.error("Payment failed", { description: error });
+          } else {
+            toast.info("Payment cancelled");
           }
         },
       });
@@ -217,7 +234,6 @@ export function CheckoutPage() {
       const msg = err instanceof Error ? err.message : "Could not open payment window.";
       setPaymentError(msg);
       toast.error("Payment error", { description: msg });
-    } finally {
       setProcessing(false);
     }
   }
