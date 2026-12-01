@@ -254,7 +254,7 @@ function Navbar() {
             {/* Wishlist */}
             <Button asChild variant="ghost" size="icon"
               aria-label={`Wishlist, ${wishlist.length} items`}
-              className="relative transition-transform duration-200 hover:scale-110 hidden xs:inline-flex">
+              className="relative transition-transform duration-200 hover:scale-110">
               <Link to="/wishlist">
                 <Heart className="size-5" />
                 {wishlist.length > 0 && (
