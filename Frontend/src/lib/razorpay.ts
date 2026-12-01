@@ -112,9 +112,17 @@ export async function openRazorpayCheckout(opts: OpenRazorpayOptions): Promise<v
       },
       handler: async (response: RazorpaySuccessPayload) => {
         try {
+          // Close modal first
+          if (rzp && typeof rzp.close === 'function') {
+            rzp.close();
+          }
+          
           const verified = await verifyRazorpayPayment(response);
           if (verified.verified) {
-            opts.onSuccess({ ...response, paymentId: verified.paymentId });
+            // Add small delay to ensure modal is fully closed
+            setTimeout(() => {
+              opts.onSuccess({ ...response, paymentId: verified.paymentId });
+            }, 300);
           } else {
             opts.onFailure("Payment could not be verified. Please contact support.");
           }
