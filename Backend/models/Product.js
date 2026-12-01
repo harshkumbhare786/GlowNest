@@ -19,7 +19,7 @@ const productSchema = new mongoose.Schema(
     category: {
       type: String,
       required: [true, "Category is required"],
-      enum: ["Cleansers", "Serums", "Moisturisers", "Sunscreens", "Face Masks"],
+      trim: true,
       index: true,
     },
     description: {
@@ -143,14 +143,17 @@ productSchema.pre("save", function (next) {
   next();
 });
 
-// Auto-generate slug if not provided
-productSchema.pre("save", function (next) {
-  if (!this.slug || this.isModified("name")) {
+// Auto-generate slug and SKU if not provided (must run before validation)
+productSchema.pre("validate", function (next) {
+  if ((!this.slug || this.isModified("name")) && this.name) {
     this.slug = this.name
       .toLowerCase()
       .trim()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/(^-|-$)/g, "");
+  }
+  if (!this.sku) {
+    this.sku = `GN-${Date.now().toString().slice(-6)}`;
   }
   next();
 });

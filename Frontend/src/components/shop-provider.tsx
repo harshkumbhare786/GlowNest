@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { initialProducts, type Product } from "@/data/products";
-import { authApi, getAuthToken, orderApi, setAuthToken } from "@/lib/api";
+import { authApi, getAuthToken, orderApi, productApi, setAuthToken } from "@/lib/api";
 import { deductOrderedStock, slugify, type ShippingSettings, DEFAULT_SHIPPING_SETTINGS } from "@/lib/commerce";
 import { signInWithGooglePopup } from "@/lib/firebase";
 
@@ -83,6 +83,7 @@ type StoreContextValue = {
   addOrder: (order: Omit<Order, "id" | "createdAt">) => Order;
   updateOrderStatus: (orderId: string, status: OrderStatus) => void;
   updateProduct: (productId: string, updates: Partial<Product>) => void;
+  replaceProductId: (tempId: string, savedProduct: Product) => void;
   addProduct: (product: Pick<Product, "name" | "category" | "price" | "originalPrice" | "stock" | "images">) => Product;
   deleteProduct: (productId: string) => void;
   addCategory: (name: string) => void;
@@ -181,6 +182,23 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const syncProducts = useCallback(async () => {
+    try {
+      const response = await productApi.getAll(200);
+      if (Array.isArray(response.products) && response.products.length > 0) {
+        setProducts(response.products);
+        const productCategories = Array.from(
+          new Set(response.products.map((p) => p.category).filter(Boolean)),
+        );
+        if (productCategories.length > 0) {
+          setCategories((prev) => Array.from(new Set([...prev, ...productCategories])));
+        }
+      }
+    } catch (error) {
+      console.error("Failed to sync products:", error);
+    }
+  }, []);
+
   const syncOrders = useCallback(async () => {
     if (!getAuthToken()) return;
     try {
@@ -204,6 +222,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
         const [{ user }, orderRes] = await Promise.all([
           authApi.getMe(),
           orderApi.getMyOrders().catch(() => null),
+          syncProducts(),
         ]);
         applyRemoteUserState(user, false);
         if (orderRes?.success && Array.isArray(orderRes.orders)) {
@@ -234,16 +253,24 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     setShippingSettings(readStored("glownest.shippingSettings", DEFAULT_SHIPPING_SETTINGS));
     setHydrated(true);
 
+    void syncProducts();
     if (getAuthToken()) {
       void syncFromBackend(true);
     }
-  }, [syncFromBackend]);
+  }, [syncFromBackend, syncProducts]);
 
-  // Re-sync orders, profile, cart, and wishlist when returning to tab/app on any device
+  // Re-sync products, orders, profile, cart, and wishlist when returning to tab/app on any device
   useEffect(() => {
     const handleVisibilityOrFocus = () => {
-      if (document.visibilityState === "visible" && getAuthToken()) {
+      if (document.visibilityState !== "visible") return;
+      if (getAuthToken()) {
         void syncFromBackend(false);
+      } else {
+        const now = Date.now();
+        if (now - lastRemoteSyncAtRef.current >= 4000) {
+          lastRemoteSyncAtRef.current = now;
+          void syncProducts();
+        }
       }
     };
     window.addEventListener("focus", handleVisibilityOrFocus);
@@ -252,7 +279,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("focus", handleVisibilityOrFocus);
       document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
     };
-  }, [syncFromBackend]);
+  }, [syncFromBackend, syncProducts]);
 
   // Persist cart & wishlist changes to MongoDB when signed in
   useEffect(() => {
@@ -484,6 +511,9 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     },
     updateOrderStatus: (orderId, status) => setOrders((items) => items.map((item) => item.id === orderId ? { ...item, status } : item)),
     updateProduct: (productId, updates) => setProducts((items) => items.map((item) => item.id === productId ? { ...item, ...updates } : item)),
+    replaceProductId: (tempId, savedProduct) => {
+      setProducts((items) => items.map((item) => (item.id === tempId ? savedProduct : item)));
+    },
     addProduct: (newProduct) => {
       const id = `gn-${Date.now()}`;
       const product: Product = {

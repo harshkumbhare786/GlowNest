@@ -1,4 +1,5 @@
 import type { CartItem, Order, OrderStatus, StoreAddress, StoreUser } from "@/components/shop-provider";
+import type { Product } from "@/data/products";
 
 const API_BASE_URL = (import.meta.env["VITE_API_URL"] || "http://localhost:5000").replace(/\/$/, "");
 const TOKEN_STORAGE_KEY = "glownest.token";
@@ -200,6 +201,14 @@ export type CreateOrderPayload = {
   createdAt?: string;
 };
 
+export const productApi = {
+  getAll(limit = 200) {
+    return request<{ products: Product[]; total: number; page: number; pages: number }>(
+      `/api/products?limit=${limit}`,
+    );
+  },
+};
+
 export const orderApi = {
   createOrder(payload: CreateOrderPayload) {
     return request<{
@@ -286,6 +295,25 @@ export type AdminUserRecord = {
   updatedAt: string;
 };
 
+export type AdminProductPayload = {
+  name: string;
+  description: string;
+  category: string;
+  brand?: string;
+  price: number;
+  originalPrice: number;
+  images: string[];
+  skinType?: string[];
+  ingredients?: string[];
+  benefits?: string[];
+  usageInstructions?: string;
+  stock: number;
+  sku?: string;
+  status?: "Active" | "Draft" | "Archived";
+  featured?: boolean;
+  bestSeller?: boolean;
+};
+
 export const adminApi = {
   login(payload: { idToken: string; accessKey: string }) {
     return adminRequest<AdminLoginResponse>("/api/admin/login", {
@@ -312,5 +340,22 @@ export const adminApi = {
       `/api/admin/users/${userId}/role`,
       { method: "PATCH", body: JSON.stringify({ role }) },
     );
+  },
+  createProduct(payload: AdminProductPayload) {
+    return adminRequest<{ message: string; product: Product }>("/api/products", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  updateProduct(productId: string, payload: Partial<AdminProductPayload>) {
+    return adminRequest<{ message: string; product: Product }>(`/api/products/${productId}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+  },
+  deleteProduct(productId: string) {
+    return adminRequest<{ message: string }>(`/api/products/${productId}`, {
+      method: "DELETE",
+    });
   },
 };

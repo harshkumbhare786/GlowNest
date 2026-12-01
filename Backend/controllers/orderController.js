@@ -1,6 +1,8 @@
+const mongoose = require("mongoose");
 const { generateInvoiceBuffer } = require("../utils/invoiceGenerator");
 const { sendOrderConfirmationEmail } = require("../utils/emailService");
 const Order = require("../models/Order");
+const Product = require("../models/Product");
 
 function escapeRegex(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -178,6 +180,20 @@ exports.createOrder = async (req, res) => {
     });
 
     await order.save();
+
+    // Deduct ordered stock in MongoDB so all devices see updated inventory
+    await Promise.all(
+      order.items.map(async (item) => {
+        if (!mongoose.isValidObjectId(item.productId)) return;
+        const prod = await Product.findById(item.productId);
+        if (prod) {
+          prod.stock = Math.max(0, (prod.stock || 0) - item.quantity);
+          await prod.save();
+        }
+      }),
+    ).catch((err) => {
+      console.error("⚠️ Stock deduction failed:", err.message);
+    });
 
     // Generate PDF in memory (never fail order creation if PDF generation fails)
     let pdfBuffer = null;

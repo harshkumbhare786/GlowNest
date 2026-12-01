@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useShop, type Order, type OrderStatus } from "@/components/shop-provider";
 import type { Product } from "@/data/products";
+import { adminApi, getAdminToken, orderApi } from "@/lib/api";
 import { INITIAL_ADMIN_ORDERS } from "@/admin/data/mockData";
 import { adminService } from "@/admin/services/adminService";
 import type {
@@ -102,6 +103,24 @@ export function AdminDataProvider({ children }: { children: ReactNode }) {
         setSeededOrders(INITIAL_ADMIN_ORDERS);
       }
     }
+
+    if (getAdminToken()) {
+      void orderApi
+        .getAllAdminOrders()
+        .then((res) => {
+          if (res.success && Array.isArray(res.orders) && res.orders.length > 0) {
+            setSeededOrders((prev) => {
+              const byId = new Map<string, Order>();
+              for (const o of prev) byId.set(o.id, o);
+              for (const o of res.orders) byId.set(o.id, o);
+              return Array.from(byId.values()).sort(
+                (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+              );
+            });
+          }
+        })
+        .catch(() => {});
+    }
   }, []);
 
   const products = useMemo<AdminProduct[]>(() => {
@@ -173,6 +192,39 @@ export function AdminDataProvider({ children }: { children: ReactNode }) {
         setProductMeta(nextMeta);
         adminService.saveProductMeta(nextMeta);
 
+        if (getAdminToken()) {
+          void adminApi
+            .createProduct({
+              name: input.name,
+              description: input.description,
+              category: input.category,
+              brand: input.brand || "GlowNest Botanicals",
+              price: input.price,
+              originalPrice: input.originalPrice,
+              images: input.images,
+              skinType: input.skinType,
+              ingredients: input.ingredients,
+              benefits: input.benefits,
+              usageInstructions: input.usageInstructions,
+              stock: input.stock,
+              sku: input.sku,
+              status: input.status,
+              featured: input.featured,
+              bestSeller: input.bestSeller,
+            })
+            .then(({ product }) => {
+              shop.replaceProductId(created.id, product);
+              setProductMeta((prev) => {
+                const updated = { ...prev, [product.id]: meta };
+                adminService.saveProductMeta(updated);
+                return updated;
+              });
+            })
+            .catch((err) => {
+              console.error("Failed to save product to MongoDB:", err);
+            });
+        }
+
         return { ...created, ...input, ...meta };
       },
 
@@ -211,6 +263,12 @@ export function AdminDataProvider({ children }: { children: ReactNode }) {
         };
         setProductMeta(nextMeta);
         adminService.saveProductMeta(nextMeta);
+
+        if (getAdminToken() && /^[a-f\d]{24}$/i.test(productId)) {
+          void adminApi.updateProduct(productId, input).catch((err) => {
+            console.error("Failed to update product in MongoDB:", err);
+          });
+        }
       },
 
       removeProduct: (productId) => {
@@ -219,6 +277,12 @@ export function AdminDataProvider({ children }: { children: ReactNode }) {
         delete nextMeta[productId];
         setProductMeta(nextMeta);
         adminService.saveProductMeta(nextMeta);
+
+        if (getAdminToken() && /^[a-f\d]{24}$/i.test(productId)) {
+          void adminApi.deleteProduct(productId).catch((err) => {
+            console.error("Failed to delete product in MongoDB:", err);
+          });
+        }
       },
 
       adjustStock: (productId, newStock, type, note) => {
@@ -228,6 +292,12 @@ export function AdminDataProvider({ children }: { children: ReactNode }) {
         const safeNewStock = Math.max(0, Math.round(newStock));
         const change = safeNewStock - target.stock;
         shop.updateProduct(productId, { stock: safeNewStock });
+
+        if (getAdminToken() && /^[a-f\d]{24}$/i.test(productId)) {
+          void adminApi.updateProduct(productId, { stock: safeNewStock }).catch((err) => {
+            console.error("Failed to sync stock to MongoDB:", err);
+          });
+        }
 
         const entry: StockAdjustmentEntry = {
           id: `stk-${Date.now()}`,
@@ -264,6 +334,12 @@ export function AdminDataProvider({ children }: { children: ReactNode }) {
           }
           return updated;
         });
+
+        if (getAdminToken()) {
+          void orderApi.updateAdminOrderStatus(orderId, status).catch((err) => {
+            console.error("Failed to update order status in MongoDB:", err);
+          });
+        }
 
         if (status === "Delivered") {
           setPayments((prev) => {
