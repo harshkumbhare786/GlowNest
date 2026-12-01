@@ -28,7 +28,11 @@ export function CartPage() {
   });
 
   const totals = calculateCartTotals(
-    lines.map(({ product, quantity }) => ({ price: product.price, quantity })),
+    lines.map(({ product, quantity }) => ({
+      price: product.price,
+      quantity,
+      deliveryCharge: product.deliveryCharge ?? 0,
+    })),
     appliedCoupon?.percent ?? 0,
     shippingSettings,
   );

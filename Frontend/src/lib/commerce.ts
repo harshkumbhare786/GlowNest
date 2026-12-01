@@ -1,4 +1,4 @@
-export type CartLineForTotals = { price: number; quantity: number };
+export type CartLineForTotals = { price: number; quantity: number; deliveryCharge?: number };
 
 export type CartTotals = {
   subtotal: number;
@@ -29,14 +29,19 @@ export function calculateCartTotals(
   const normalizedPercent = Math.min(100, Math.max(0, couponPercent));
   const discount = Math.round((subtotal * normalizedPercent) / 100);
   
-  // Calculate shipping based on settings
+  // Calculate shipping: per-product custom delivery charge takes priority if set, otherwise store-wide rule
   let shipping = 0;
-  if (shippingSettings.enabled && subtotal > 0) {
-    // If free shipping threshold is 0, always free shipping
-    if (shippingSettings.freeShippingThreshold === 0) {
-      shipping = 0;
-    } else if (subtotal < shippingSettings.freeShippingThreshold) {
-      shipping = shippingSettings.standardFee;
+  if (subtotal > 0) {
+    const productDelivery = Math.max(0, ...lines.map((line) => Math.max(0, line.deliveryCharge ?? 0)));
+    if (productDelivery > 0) {
+      shipping = productDelivery;
+    } else if (shippingSettings.enabled) {
+      // If free shipping threshold is 0, always free shipping
+      if (shippingSettings.freeShippingThreshold === 0) {
+        shipping = 0;
+      } else if (subtotal < shippingSettings.freeShippingThreshold) {
+        shipping = shippingSettings.standardFee;
+      }
     }
   }
 

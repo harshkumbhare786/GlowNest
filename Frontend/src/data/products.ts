@@ -22,6 +22,7 @@ export type Product = {
   rating: number;
   reviewsCount: number;
   stock: number;
+  deliveryCharge?: number;
   featured: boolean;
   bestSeller: boolean;
   createdAt: string;

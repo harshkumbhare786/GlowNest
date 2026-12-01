@@ -26,6 +26,7 @@ export type CreateOrUpdateProductInput = {
   originalPrice: number;
   discount: number;
   stock: number;
+  deliveryCharge?: number;
   sku: string;
   brand: string;
   skinType: string[];
@@ -175,6 +176,7 @@ export function AdminDataProvider({ children }: { children: ReactNode }) {
         shop.updateProduct(created.id, {
           description: input.description,
           discount: input.discount,
+          deliveryCharge: Math.max(0, Number(input.deliveryCharge) || 0),
           skinType: input.skinType,
           ingredients: input.ingredients,
           benefits: input.benefits,
@@ -207,6 +209,7 @@ export function AdminDataProvider({ children }: { children: ReactNode }) {
               benefits: input.benefits,
               usageInstructions: input.usageInstructions,
               stock: input.stock,
+              deliveryCharge: Math.max(0, Number(input.deliveryCharge) || 0),
               sku: input.sku,
               status: input.status,
               featured: input.featured,
@@ -238,6 +241,7 @@ export function AdminDataProvider({ children }: { children: ReactNode }) {
         if (input.originalPrice !== undefined) productUpdates.originalPrice = input.originalPrice;
         if (input.discount !== undefined) productUpdates.discount = input.discount;
         if (input.stock !== undefined) productUpdates.stock = input.stock;
+        if (input.deliveryCharge !== undefined) productUpdates.deliveryCharge = Math.max(0, Number(input.deliveryCharge) || 0);
         if (input.skinType !== undefined) productUpdates.skinType = input.skinType;
         if (input.ingredients !== undefined) productUpdates.ingredients = input.ingredients;
         if (input.benefits !== undefined) productUpdates.benefits = input.benefits;

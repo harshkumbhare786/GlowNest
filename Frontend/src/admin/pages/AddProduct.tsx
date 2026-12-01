@@ -48,6 +48,8 @@ export function AdminAddProductPage() {
   const [status, setStatus] = useState<AdminProductStatus>("Active");
   const [featured, setFeatured] = useState(false);
   const [bestSeller, setBestSeller] = useState(false);
+  const [deliveryChargeMode, setDeliveryChargeMode] = useState<"free" | "custom">("free");
+  const [deliveryChargeAmount, setDeliveryChargeAmount] = useState("49");
   const [error, setError] = useState("");
   const [imageTab, setImageTab] = useState<ImageTab>("upload");
   const [uploading, setUploading] = useState(false);
@@ -77,6 +79,14 @@ export function AdminAddProductPage() {
     setStatus(editingProduct.status);
     setFeatured(editingProduct.featured);
     setBestSeller(editingProduct.bestSeller);
+    const existingDelivery = editingProduct.deliveryCharge ?? 0;
+    if (existingDelivery > 0) {
+      setDeliveryChargeMode("custom");
+      setDeliveryChargeAmount(String(existingDelivery));
+    } else {
+      setDeliveryChargeMode("free");
+      setDeliveryChargeAmount("49");
+    }
   }, [editingProduct]);
 
   const numericPrice = Number(price) || 0;
@@ -252,6 +262,10 @@ export function AdminAddProductPage() {
       originalPrice: Math.max(numericPrice, numericOriginal),
       discount: computedDiscount,
       stock: Math.round(Number(stock)),
+      deliveryCharge:
+        deliveryChargeMode === "custom"
+          ? Math.max(0, Math.round(Number(deliveryChargeAmount) || 0))
+          : 0,
       sku: sku.trim() || `GN-${category.slice(0, 3).toUpperCase()}-${Date.now().toString().slice(-3)}`,
       brand: brand.trim() || "GlowNest Botanicals",
       skinType: selectedSkinTypes,
@@ -759,6 +773,71 @@ export function AdminAddProductPage() {
                 className="size-4 accent-[#254C3A]"
               />
             </label>
+          </div>
+
+          <div className="space-y-3 rounded-2xl border border-[#E6DFD3] bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <h3 className="font-display text-lg font-semibold text-[#254C3A]">Delivery Charge</h3>
+              <span className="rounded-full border border-[#E2D9CB] bg-[#FAF7F2] px-2.5 py-0.5 text-[10px] font-semibold text-[#254C3A]">
+                {deliveryChargeMode === "free"
+                  ? "Free Delivery"
+                  : `₹${Math.max(0, Math.round(Number(deliveryChargeAmount) || 0))}`}
+              </span>
+            </div>
+            <p className="text-[11px] text-[#6E7A70]">
+              Choose whether this product has free delivery or a custom delivery charge.
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setDeliveryChargeMode("free")}
+                className={`rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
+                  deliveryChargeMode === "free"
+                    ? "bg-[#254C3A] text-[#FAF7F2]"
+                    : "border border-[#E2D9CB] bg-[#FAF7F2] text-[#465349] hover:bg-[#F1E9DE]"
+                }`}
+              >
+                Free Delivery (₹0)
+              </button>
+              <button
+                type="button"
+                onClick={() => setDeliveryChargeMode("custom")}
+                className={`rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
+                  deliveryChargeMode === "custom"
+                    ? "bg-[#254C3A] text-[#FAF7F2]"
+                    : "border border-[#E2D9CB] bg-[#FAF7F2] text-[#465349] hover:bg-[#F1E9DE]"
+                }`}
+              >
+                Add Charge (₹)
+              </button>
+            </div>
+            {deliveryChargeMode === "custom" && (
+              <div className="space-y-2 pt-1">
+                <label className="block text-xs font-medium text-[#465349]">
+                  Delivery Charge Amount (₹)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  value={deliveryChargeAmount}
+                  onChange={(e) => setDeliveryChargeAmount(e.target.value)}
+                  placeholder="e.g. 49"
+                  className="h-10 w-full rounded-xl border border-[#E2D9CB] bg-[#FAF7F2] px-3 text-xs focus:border-[#254C3A] focus:outline-none"
+                />
+                <div className="flex flex-wrap gap-1.5">
+                  {[29, 49, 79, 99].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setDeliveryChargeAmount(String(preset))}
+                      className="rounded-lg border border-[#E2D9CB] bg-[#FAF7F2] px-2.5 py-1 text-[11px] font-medium text-[#254C3A] hover:bg-[#F1E9DE]"
+                    >
+                      ₹{preset}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

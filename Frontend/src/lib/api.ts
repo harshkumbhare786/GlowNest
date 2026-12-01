@@ -315,6 +315,7 @@ export type AdminProductPayload = {
   benefits?: string[];
   usageInstructions?: string;
   stock: number;
+  deliveryCharge?: number;
   sku?: string;
   status?: "Active" | "Draft" | "Archived";
   featured?: boolean;

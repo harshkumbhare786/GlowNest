@@ -93,6 +93,11 @@ const productSchema = new mongoose.Schema(
       min: [0, "Stock cannot be negative"],
       default: 0,
     },
+    deliveryCharge: {
+      type: Number,
+      default: 0,
+      min: [0, "Delivery charge cannot be negative"],
+    },
     sku: {
       type: String,
       required: [true, "SKU is required"],
@@ -176,6 +181,7 @@ productSchema.methods.toClientJSON = function () {
     rating: this.rating,
     reviewsCount: this.reviewsCount,
     stock: this.stock,
+    deliveryCharge: this.deliveryCharge ?? 0,
     featured: this.featured,
     bestSeller: this.bestSeller,
     createdAt: this.createdAt?.toISOString() || new Date().toISOString(),
