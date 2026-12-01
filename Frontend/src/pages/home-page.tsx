@@ -495,11 +495,11 @@ export function HomePage() {
               <Link to="/about">Get to know us <ArrowRight /></Link>
             </Button>
           </div>
-          <div className="relative flex min-h-72 items-center justify-center overflow-hidden bg-blush p-8 sm:p-12 lg:min-h-[400px]">
+          <div className="relative min-h-72 overflow-hidden bg-blush lg:min-h-[400px]">
             <img
-              src="/Logo45.png"
-              alt="GlowNest Skincare & Cosmetics logo"
-              className="relative z-10 max-h-64 sm:max-h-72 lg:max-h-80 w-auto rounded-3xl object-contain shadow-xl transition-transform duration-700 hover:scale-105"
+              src={products[2]?.images[0] || "/product-moisturizer.jpg"}
+              alt="A GlowNest moisturiser in soft natural light"
+              className="absolute inset-0 size-full object-cover transition-transform duration-700 hover:scale-105"
               loading="lazy"
             />
             <div className="absolute inset-0 bg-gradient-to-l from-transparent to-secondary/20 pointer-events-none" />
