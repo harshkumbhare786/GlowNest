@@ -274,6 +274,20 @@ export function HomePage() {
           {/* Centered text content — staggered animation */}
           <div className="absolute inset-0 flex items-end sm:items-center justify-center pb-24 sm:pb-0">
             <div className="text-center text-white px-5 max-w-2xl mx-auto w-full">
+              <div
+                className="mb-4 sm:mb-5 flex justify-center transition-all duration-[600ms] ease-out"
+                style={{
+                  opacity: textVisible ? 1 : 0,
+                  transform: textVisible ? "translateY(0) scale(1)" : "translateY(16px) scale(0.95)",
+                }}
+              >
+                <img
+                  src="/Logo45.png"
+                  alt="GlowNest logo"
+                  className="size-16 sm:size-20 rounded-full object-cover shadow-2xl ring-2 ring-white/45 bg-[#FAF7F2]"
+                />
+              </div>
+
               <h1
                 className="font-display text-[1.75rem] font-semibold leading-[1.15] sm:text-5xl lg:text-7xl transition-all duration-[600ms] ease-out"
                 style={{
