@@ -48,4 +48,8 @@ function handleMultipleImageUpload(fieldName, maxCount = 10) {
   };
 }
 
-module.exports = { handleImageUpload, handleMultipleImageUpload };
+module.exports = {
+  handleImageUpload,
+  handleMultipleImageUpload,
+  uploadSingle: handleImageUpload("image"),
+};

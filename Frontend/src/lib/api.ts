@@ -1,4 +1,4 @@
-import type { StoreAddress, StoreUser } from "@/components/shop-provider";
+import type { CartItem, Order, OrderStatus, StoreAddress, StoreUser } from "@/components/shop-provider";
 
 const API_BASE_URL = (import.meta.env["VITE_API_URL"] || "http://localhost:5000").replace(/\/$/, "");
 const TOKEN_STORAGE_KEY = "glownest.token";
@@ -148,6 +148,8 @@ export const authApi = {
     name?: string;
     phone?: string;
     addresses?: Array<Omit<StoreAddress, "id">>;
+    cart?: CartItem[];
+    wishlist?: string[];
   }) {
     return request<{ user: StoreUser }>("/api/auth/me", {
       method: "PATCH",
@@ -180,6 +182,51 @@ export const authApi = {
     return requestFormData<{
       images: Array<{ url: string; publicId: string; width: number; height: number }>;
     }>("/api/upload/images", formData);
+  },
+};
+
+export type CreateOrderPayload = {
+  orderId: string;
+  customer: { name: string; email: string; phone: string };
+  address: { house: string; street: string; city: string; state: string; pin: string };
+  items: Array<{ productId: string; name: string; image: string; price: number; quantity: number }>;
+  subtotal: number;
+  discount: number;
+  shipping: number;
+  total: number;
+  status: OrderStatus;
+  paymentMethod: "Cash on delivery" | "Online payment";
+  paymentId?: string;
+  createdAt?: string;
+};
+
+export const orderApi = {
+  createOrder(payload: CreateOrderPayload) {
+    return request<{
+      success: boolean;
+      orderId: string;
+      order?: Order;
+      pdfBase64?: string;
+      message?: string;
+    }>("/api/orders/create", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  getMyOrders() {
+    return request<{ success: boolean; orders: Order[] }>("/api/orders/my");
+  },
+  getUserOrders(userId: string) {
+    return request<{ success: boolean; orders: Order[] }>(`/api/orders/user/${userId}`);
+  },
+  getAllAdminOrders() {
+    return adminRequest<{ success: boolean; orders: Order[] }>("/api/orders");
+  },
+  updateAdminOrderStatus(orderId: string, status: OrderStatus) {
+    return adminRequest<{ success: boolean; order: Order }>(`/api/orders/${orderId}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    });
   },
 };
 

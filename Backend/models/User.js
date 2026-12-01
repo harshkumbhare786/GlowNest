@@ -71,6 +71,19 @@ const userSchema = new mongoose.Schema(
       type: [addressSchema],
       default: [],
     },
+    cart: {
+      type: [
+        {
+          productId: { type: String, required: true, trim: true },
+          quantity: { type: Number, required: true, min: 1 },
+        },
+      ],
+      default: [],
+    },
+    wishlist: {
+      type: [String],
+      default: [],
+    },
   },
   { timestamps: true },
 );
@@ -92,6 +105,11 @@ userSchema.methods.toClientJSON = function toClientJSON() {
       state: addr.state,
       pin: addr.pin,
     })),
+    cart: (this.cart || []).map((item) => ({
+      productId: item.productId,
+      quantity: item.quantity,
+    })),
+    wishlist: Array.isArray(this.wishlist) ? this.wishlist : [],
   };
 };
 

@@ -173,6 +173,7 @@ export function AdminSettingsPage() {
 
       <div className="rounded-2xl border border-[#E6DFD3] bg-white p-6">
         <h2 className="font-display text-xl font-semibold text-[#254C3A]">Payment & Notifications</h2>
+        <div className="mt-4 space-y-3">
           {(
             [
               { key: "codEnabled", label: "Enable Cash on Delivery (COD)" },

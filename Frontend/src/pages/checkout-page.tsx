@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/store-ui";
 import { useShop, type StoreAddress } from "@/components/shop-provider";
+import { getAuthToken, orderApi } from "@/lib/api";
 import { calculateCartTotals, formatPrice } from "@/lib/commerce";
 import { openRazorpayCheckout } from "@/lib/razorpay";
 
@@ -121,59 +122,44 @@ export function CheckoutPage() {
 
     console.log("Order created locally:", savedOrder.id);
 
-    // Send order to backend for invoice generation and email
-    if (razorpayPaymentId) {
+    // Persist all orders (Online payment & Cash on delivery) to backend for cross-device sync
+    if (getAuthToken()) {
       try {
-        const API_BASE = (import.meta.env["VITE_API_URL"] || "http://localhost:5000").replace(/\/$/, "");
-        const token = localStorage.getItem("glownest.token");
-        
-        console.log("Sending order to backend:", `${API_BASE}/api/orders/create`);
-        
-        const response = await fetch(`${API_BASE}/api/orders/create`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-          body: JSON.stringify({
-            orderId: savedOrder.id,
-            customer: { name: name.trim(), email: email.trim(), phone: phone.trim() },
-            address: { ...address },
-            items: lines.map(({ product, quantity }) => ({
-              productId: product.id,
-              name: product.name,
-              price: product.price,
-              quantity,
-            })),
-            subtotal: totals.subtotal,
-            discount: totals.discount,
-            shipping: totals.shipping,
-            total: totals.total,
-            paymentMethod: "Online payment",
-            createdAt: savedOrder.createdAt,
-          }),
+        const data = await orderApi.createOrder({
+          orderId: savedOrder.id,
+          customer: { name: name.trim(), email: email.trim(), phone: phone.trim() },
+          address: { ...address },
+          items: lines.map(({ product, quantity }) => ({
+            productId: product.id,
+            name: product.name,
+            image: product.images[0] ?? "",
+            price: product.price,
+            quantity,
+          })),
+          subtotal: totals.subtotal,
+          discount: totals.discount,
+          shipping: totals.shipping,
+          total: totals.total,
+          status: savedOrder.status,
+          paymentMethod: savedOrder.paymentMethod,
+          ...(razorpayPaymentId ? { paymentId: razorpayPaymentId } : {}),
+          createdAt: savedOrder.createdAt,
         });
 
-        console.log("Backend response status:", response.status);
-        
-        if (response.ok) {
-          const data = await response.json();
-          console.log("Invoice generated successfully:", data);
-          // Store PDF base64 for download on confirmation page
-          if (data.pdfBase64) {
-            localStorage.setItem(`invoice_pdf_${savedOrder.id}`, data.pdfBase64);
-          }
+        if (data.pdfBase64) {
+          localStorage.setItem(`invoice_pdf_${savedOrder.id}`, data.pdfBase64);
+        }
+        if (razorpayPaymentId) {
           toast.success("Invoice sent!", { description: "Check your email for the invoice." });
-        } else {
-          const errorData = await response.json().catch(() => ({}));
-          console.error("Backend error:", errorData);
         }
       } catch (error) {
-        console.error("Failed to generate invoice:", error);
-        toast.error("Invoice generation failed", { 
-          description: error instanceof Error ? error.message : "Network error" 
-        });
-        // Don't block order completion if invoice generation fails
+        console.error("Failed to sync order to backend:", error);
+        if (razorpayPaymentId) {
+          toast.error("Invoice generation failed", {
+            description: error instanceof Error ? error.message : "Network error",
+          });
+        }
+        // Don't block order completion if backend sync fails temporarily
       }
     }
 

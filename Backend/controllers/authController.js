@@ -182,7 +182,7 @@ exports.getMe = async (req, res) => {
 
 exports.updateMe = async (req, res) => {
   try {
-    const { name, phone, addresses } = req.body || {};
+    const { name, phone, addresses, cart, wishlist } = req.body || {};
     if (typeof name === "string" && name.trim()) {
       req.user.name = name.trim();
     }
@@ -191,6 +191,19 @@ exports.updateMe = async (req, res) => {
     }
     if (Array.isArray(addresses)) {
       req.user.addresses = addresses;
+    }
+    if (Array.isArray(cart)) {
+      req.user.cart = cart
+        .filter((item) => item && typeof item.productId === "string" && Number(item.quantity) >= 1)
+        .map((item) => ({
+          productId: item.productId.trim(),
+          quantity: Math.max(1, Math.floor(Number(item.quantity))),
+        }));
+    }
+    if (Array.isArray(wishlist)) {
+      req.user.wishlist = Array.from(
+        new Set(wishlist.filter((id) => typeof id === "string" && id.trim()).map((id) => id.trim())),
+      );
     }
 
     await req.user.save();

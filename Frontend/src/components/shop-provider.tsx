@@ -1,6 +1,6 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { initialProducts, type Product } from "@/data/products";
-import { authApi, getAuthToken, setAuthToken } from "@/lib/api";
+import { authApi, getAuthToken, orderApi, setAuthToken } from "@/lib/api";
 import { deductOrderedStock, slugify, type ShippingSettings, DEFAULT_SHIPPING_SETTINGS } from "@/lib/commerce";
 import { signInWithGooglePopup } from "@/lib/firebase";
 
@@ -14,6 +14,8 @@ export type StoreUser = {
   avatar?: string;
   password?: string;
   addresses?: StoreAddress[];
+  cart?: CartItem[];
+  wishlist?: string[];
 };
 
 export type StoreAddress = {
@@ -92,6 +94,7 @@ type StoreContextValue = {
   addReview: (review: Omit<ProductReview, "date">) => void;
   viewProduct: (productId: string) => void;
   updateShippingSettings: (settings: Partial<ShippingSettings>) => void;
+  syncOrders: () => Promise<void>;
 };
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -103,6 +106,37 @@ function readStored<T>(key: string, fallback: T): T {
   } catch {
     return fallback;
   }
+}
+
+function mergeOrdersWithRemote(localOrders: Order[], remoteOrders: Order[]): Order[] {
+  const byId = new Map<string, Order>();
+  for (const order of localOrders) {
+    byId.set(order.id, order);
+  }
+  for (const order of remoteOrders) {
+    byId.set(order.id, order);
+  }
+  return Array.from(byId.values()).sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+  );
+}
+
+function mergeCartItems(localCart: CartItem[], remoteCart?: CartItem[]): CartItem[] {
+  if (!remoteCart || remoteCart.length === 0) return localCart;
+  if (localCart.length === 0) return remoteCart;
+  const map = new Map<string, number>();
+  for (const item of remoteCart) {
+    map.set(item.productId, item.quantity);
+  }
+  for (const item of localCart) {
+    map.set(item.productId, Math.max(map.get(item.productId) ?? 0, item.quantity));
+  }
+  return Array.from(map.entries()).map(([productId, quantity]) => ({ productId, quantity }));
+}
+
+function mergeWishlistItems(localWishlist: string[], remoteWishlist?: string[]): string[] {
+  if (!remoteWishlist || remoteWishlist.length === 0) return localWishlist;
+  return Array.from(new Set([...remoteWishlist, ...localWishlist]));
 }
 
 export function ShopProvider({ children }: { children: ReactNode }) {
@@ -125,6 +159,66 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const [shippingSettings, setShippingSettings] = useState<ShippingSettings>(DEFAULT_SHIPPING_SETTINGS);
 
+  const skipCartWishlistSyncRef = useRef(false);
+  const lastRemoteSyncAtRef = useRef(0);
+
+  const applyRemoteUserState = useCallback((user: StoreUser, mergeLocal = false) => {
+    setCurrentUser(user);
+    skipCartWishlistSyncRef.current = true;
+    if (Array.isArray(user.cart)) {
+      if (mergeLocal) {
+        setCart((local) => mergeCartItems(local, user.cart));
+      } else {
+        setCart(user.cart);
+      }
+    }
+    if (Array.isArray(user.wishlist)) {
+      if (mergeLocal) {
+        setWishlist((local) => mergeWishlistItems(local, user.wishlist));
+      } else {
+        setWishlist(user.wishlist);
+      }
+    }
+  }, []);
+
+  const syncOrders = useCallback(async () => {
+    if (!getAuthToken()) return;
+    try {
+      const response = await orderApi.getMyOrders();
+      if (response.success && Array.isArray(response.orders)) {
+        setOrders((local) => mergeOrdersWithRemote(local, response.orders));
+      }
+    } catch (error) {
+      console.error("Failed to sync orders:", error);
+    }
+  }, []);
+
+  const syncFromBackend = useCallback(
+    async (force = false) => {
+      if (!getAuthToken()) return;
+      const now = Date.now();
+      if (!force && now - lastRemoteSyncAtRef.current < 4000) return;
+      lastRemoteSyncAtRef.current = now;
+
+      try {
+        const [{ user }, orderRes] = await Promise.all([
+          authApi.getMe(),
+          orderApi.getMyOrders().catch(() => null),
+        ]);
+        applyRemoteUserState(user, false);
+        if (orderRes?.success && Array.isArray(orderRes.orders)) {
+          setOrders((local) => mergeOrdersWithRemote(local, orderRes.orders));
+        }
+      } catch (err) {
+        if (err instanceof Error && /401|expired|invalid|not authorized|no longer exists/i.test(err.message)) {
+          setAuthToken(null);
+          setCurrentUser(null);
+        }
+      }
+    },
+    [applyRemoteUserState],
+  );
+
   useEffect(() => {
     setProducts(readStored("glownest.products", initialProducts));
     setCart(readStored("glownest.cart", []));
@@ -141,24 +235,37 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     setHydrated(true);
 
     if (getAuthToken()) {
-      void authApi
-        .getMe()
-        .then(({ user }) => {
-          setCurrentUser(user);
-          // Fetch user's orders from backend
-          return authApi.get(`/orders/user/${user.id}`);
-        })
-        .then((response) => {
-          if (response?.data?.success && response.data.orders) {
-            setOrders(response.data.orders);
-          }
-        })
-        .catch(() => {
-          setAuthToken(null);
-          setCurrentUser(null);
-        });
+      void syncFromBackend(true);
     }
-  }, []);
+  }, [syncFromBackend]);
+
+  // Re-sync orders, profile, cart, and wishlist when returning to tab/app on any device
+  useEffect(() => {
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === "visible" && getAuthToken()) {
+        void syncFromBackend(false);
+      }
+    };
+    window.addEventListener("focus", handleVisibilityOrFocus);
+    document.addEventListener("visibilitychange", handleVisibilityOrFocus);
+    return () => {
+      window.removeEventListener("focus", handleVisibilityOrFocus);
+      document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
+    };
+  }, [syncFromBackend]);
+
+  // Persist cart & wishlist changes to MongoDB when signed in
+  useEffect(() => {
+    if (!hydrated || !currentUser || !getAuthToken()) return;
+    if (skipCartWishlistSyncRef.current) {
+      skipCartWishlistSyncRef.current = false;
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      void authApi.updateMe({ cart, wishlist }).catch(() => {});
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [hydrated, currentUser, cart, wishlist]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -224,21 +331,13 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     login: async (email, password) => {
       const { token, user } = await authApi.login({ email: email.trim(), password });
       setAuthToken(token);
-      setCurrentUser(user);
+      applyRemoteUserState(user, true);
       setUsers((items) =>
         items.some((item) => item.email.toLowerCase() === user.email.toLowerCase())
           ? items.map((item) => (item.email.toLowerCase() === user.email.toLowerCase() ? user : item))
           : [...items, user],
       );
-      // Fetch user orders from backend
-      try {
-        const response = await authApi.get(`/orders/user/${user.id}`);
-        if (response?.data?.success && response.data.orders) {
-          setOrders(response.data.orders);
-        }
-      } catch (error) {
-        console.error("Failed to fetch orders:", error);
-      }
+      await syncOrders();
       return user;
     },
     register: async (name, email, phone, password) => {
@@ -249,17 +348,9 @@ export function ShopProvider({ children }: { children: ReactNode }) {
         password,
       });
       setAuthToken(token);
-      setCurrentUser(user);
+      applyRemoteUserState(user, true);
       setUsers((items) => [...items.filter((item) => item.email.toLowerCase() !== user.email.toLowerCase()), user]);
-      // Fetch user orders from backend
-      try {
-        const response = await authApi.get(`/orders/user/${user.id}`);
-        if (response?.data?.success && response.data.orders) {
-          setOrders(response.data.orders);
-        }
-      } catch (error) {
-        console.error("Failed to fetch orders:", error);
-      }
+      await syncOrders();
       return user;
     },
     loginWithGoogle: async () => {
@@ -267,12 +358,13 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       try {
         const { token, user } = await authApi.googleAuth(googleProfile.idToken);
         setAuthToken(token);
-        setCurrentUser(user);
+        applyRemoteUserState(user, true);
         setUsers((items) =>
           items.some((item) => item.email.toLowerCase() === user.email.toLowerCase())
             ? items.map((item) => (item.email.toLowerCase() === user.email.toLowerCase() ? user : item))
             : [...items, user],
         );
+        await syncOrders();
         return user;
       } catch (err) {
         console.warn("Backend sync failed during Google Auth, activating authenticated local session:", err);
@@ -444,7 +536,8 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     addReview: (review) => setReviews((items) => [{ ...review, date: new Date().toISOString() }, ...items]),
     viewProduct: (productId) => setRecentlyViewed((items) => [productId, ...items.filter((item) => item !== productId)].slice(0, 6)),
     updateShippingSettings: (settings) => setShippingSettings((prev) => ({ ...prev, ...settings })),
-  }), [products, cart, wishlist, currentUser, users, orders, reviews, coupons, appliedCoupon, categories, recentlyViewed, searchTerm, selectedCategory, hydrated, shippingSettings]);
+    syncOrders,
+  }), [products, cart, wishlist, currentUser, users, orders, reviews, coupons, appliedCoupon, categories, recentlyViewed, searchTerm, selectedCategory, hydrated, shippingSettings, applyRemoteUserState, syncOrders]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

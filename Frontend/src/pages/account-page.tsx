@@ -52,6 +52,7 @@ export function AccountPage() {
     saveAddress,
     removeSavedAddress,
     logout,
+    syncOrders,
   } = useShop();
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -68,6 +69,13 @@ export function AccountPage() {
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [uploadError, setUploadError] = useState("");
+
+  /* Sync orders from backend on mount or user change */
+  useEffect(() => {
+    if (currentUser?.id) {
+      void syncOrders();
+    }
+  }, [currentUser?.id, syncOrders]);
 
   useEffect(() => {
     if (!currentUser) return;

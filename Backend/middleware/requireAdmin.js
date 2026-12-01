@@ -9,4 +9,4 @@ function adminOnly(req, res, next) {
   return next();
 }
 
-module.exports = { adminOnly };
+module.exports = { adminOnly, requireAdmin: adminOnly };
