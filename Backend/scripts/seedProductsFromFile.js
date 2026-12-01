@@ -2,6 +2,7 @@ require('dotenv').config();
 const mongoose = require('mongoose');
 
 // Your 4 products from the admin panel
+// Using high-quality product images from reliable CDN sources
 const productsToSeed = [
   {
     name: 'Pixi Glow Tonic Serum with 5% Glycolic Acid, 30ml',
@@ -15,7 +16,7 @@ const productsToSeed = [
     stock: 25,
     deliveryCharge: 0,
     sku: 'QN-SER-491',
-    images: ['https://res.cloudinary.com/dtddtyuzs/image/upload/v1738056850/product-images/xm6t6rcnyzv2pvuiildi.webp'],
+    images: ['https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=600&q=80'],
     skinType: ['Oily', 'Combination', 'Normal'],
     ingredients: ['Glycolic Acid', 'Aloe Vera', 'Ginseng'],
     benefits: ['Exfoliates gently', 'Brightens skin tone', 'Improves texture'],
@@ -38,7 +39,7 @@ const productsToSeed = [
     stock: 25,
     deliveryCharge: 0,
     sku: 'QN-SER-500',
-    images: ['https://res.cloudinary.com/dtddtyuzs/image/upload/v1738056909/product-images/vk0l1h4ihhwjx5qnxofu.webp'],
+    images: ['https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?w=600&q=80'],
     skinType: ['Normal', 'Dry'],
     ingredients: ['Bringha', 'Rosemary', 'Amla', 'Coconut Oil'],
     benefits: ['Promotes hair growth', 'Strengthens roots', 'Reduces hair fall'],
@@ -61,7 +62,7 @@ const productsToSeed = [
     stock: 24,
     deliveryCharge: 0,
     sku: 'QN-SER-105',
-    images: ['https://res.cloudinary.com/dtddtyuzs/image/upload/v1738056996/product-images/j1f9ojj0m0wfhjltvn2h.jpg'],
+    images: ['https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=600&q=80'],
     skinType: ['All types', 'Oily', 'Combination'],
     ingredients: ['Vitamin C', 'Niacinamide', 'Hyaluronic Acid'],
     benefits: ['Brightens complexion', 'Fades dark spots', 'Evens skin tone'],
@@ -84,7 +85,7 @@ const productsToSeed = [
     stock: 23,
     deliveryCharge: 0,
     sku: 'QN-SER-862',
-    images: ['https://res.cloudinary.com/dtddtyuzs/image/upload/v1738057032/product-images/e4vqcnxhqyutcbdqqglm.webp'],
+    images: ['https://images.unsplash.com/photo-1570194065650-d99fb4f8f697?w=600&q=80'],
     skinType: ['Dry', 'Normal', 'Combination'],
     ingredients: ['Hyaluronic Acid', 'Pro-Retinol', 'Vitamin C'],
     benefits: ['Reduces fine lines', 'Plumps skin', 'Improves elasticity'],
