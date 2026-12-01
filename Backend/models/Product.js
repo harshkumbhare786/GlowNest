@@ -139,17 +139,16 @@ const productSchema = new mongoose.Schema(
 );
 
 // Auto-calculate discount percentage
-productSchema.pre("save", function (next) {
+productSchema.pre("save", function () {
   if (this.originalPrice > this.price) {
     this.discount = Math.round(((this.originalPrice - this.price) / this.originalPrice) * 100);
   } else {
     this.discount = 0;
   }
-  next();
 });
 
 // Auto-generate slug and SKU if not provided (must run before validation)
-productSchema.pre("validate", function (next) {
+productSchema.pre("validate", function () {
   if ((!this.slug || this.isModified("name")) && this.name) {
     this.slug = this.name
       .toLowerCase()
@@ -160,8 +159,8 @@ productSchema.pre("validate", function (next) {
   if (!this.sku) {
     this.sku = `GN-${Date.now().toString().slice(-6)}`;
   }
-  next();
 });
+
 
 // Method to convert to frontend format
 productSchema.methods.toClientJSON = function () {
@@ -194,4 +193,5 @@ productSchema.index({ price: 1 });
 productSchema.index({ createdAt: -1 });
 productSchema.index({ status: 1, featured: 1, bestSeller: 1 });
 
-module.exports = mongoose.model("Product", productSchema);
+// Export model (avoid duplicate model compilation)
+module.exports = mongoose.models.Product || mongoose.model("Product", productSchema);
