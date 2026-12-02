@@ -144,8 +144,8 @@ function Navbar() {
           </Button>
 
           {/* Logo — centered on mobile, left on desktop */}
-          <Link to="/" className="flex shrink-0 flex-col leading-none group absolute left-1/2 -translate-x-1/2 lg:static lg:left-auto lg:translate-x-0" aria-label="GlowNest home">
-            <span className="font-display text-[1.8rem] sm:text-[2.1rem] font-semibold tracking-normal transition-opacity duration-200 group-hover:opacity-75">
+          <Link to="/" className="flex shrink-0 flex-col leading-none group lg:static" aria-label="GlowNest home">
+            <span className="font-display text-[1.5rem] sm:text-[2.1rem] font-semibold tracking-normal transition-opacity duration-200 group-hover:opacity-75">
               glownest
             </span>
             <span className="mt-0.5 text-[8px] uppercase tracking-[0.2em] text-muted-foreground hidden sm:block">
@@ -224,7 +224,7 @@ function Navbar() {
           </nav>
 
           {/* Actions row — always on the right */}
-          <div className="flex items-center gap-0.5 shrink-0">
+          <div className="flex items-center gap-0.5 shrink-0 ml-auto">
             {/* Search — expands inline */}
             {searchOpen ? (
               <form
@@ -246,7 +246,7 @@ function Navbar() {
               </form>
             ) : (
               <Button variant="ghost" size="icon" aria-label="Open search" onClick={openSearch}
-                className="transition-transform duration-200 hover:scale-110">
+                className="transition-transform duration-200 hover:scale-110 hidden xs:inline-flex">
                 <Search className="size-5" />
               </Button>
             )}
