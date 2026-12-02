@@ -112,21 +112,37 @@ export async function openRazorpayCheckout(opts: OpenRazorpayOptions): Promise<v
       },
       handler: async (response: RazorpaySuccessPayload) => {
         try {
-          // Close modal first
+          console.log("Payment successful! Closing modal...");
+          
+          // Close modal using multiple methods for reliability
           if (rzp && typeof rzp.close === 'function') {
             rzp.close();
           }
           
+          // Force remove any Razorpay overlays from DOM
+          setTimeout(() => {
+            const overlays = document.querySelectorAll('.razorpay-container, [class*="razorpay"]');
+            overlays.forEach(el => {
+              if (el.parentNode) {
+                el.parentNode.removeChild(el);
+              }
+            });
+            // Re-enable body scroll
+            document.body.style.overflow = '';
+          }, 100);
+          
           const verified = await verifyRazorpayPayment(response);
           if (verified.verified) {
-            // Add small delay to ensure modal is fully closed
+            console.log("Payment verified, navigating...");
+            // Add delay to ensure modal is fully closed and DOM is clean
             setTimeout(() => {
               opts.onSuccess({ ...response, paymentId: verified.paymentId });
-            }, 300);
+            }, 400);
           } else {
             opts.onFailure("Payment could not be verified. Please contact support.");
           }
         } catch (err) {
+          console.error("Payment verification error:", err);
           opts.onFailure(err instanceof Error ? err.message : "Payment verification failed.");
         }
         resolve();

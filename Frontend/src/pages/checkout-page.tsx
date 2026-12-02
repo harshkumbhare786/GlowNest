@@ -217,6 +217,8 @@ export function CheckoutPage() {
         description: `GlowNest order — ${lines.length} item${lines.length > 1 ? "s" : ""}`,
         onSuccess: ({ paymentId }) => {
           console.log("Payment successful, calling finaliseOrder...");
+          // Ensure processing is false before finalizing
+          setProcessing(false);
           finaliseOrder(paymentId);
         },
         onFailure: (error) => {
